@@ -111,6 +111,7 @@ typedef enum {
     AppletId_LibraryAppletLoginShare   = 0x18,        ///< 0100000000001010 "LibAppletLns" loginShare web-applet
     AppletId_LibraryAppletWifiWebAuth  = 0x19,        ///< 0100000000001011 "LibAppletAuth" wifiWebAuth applet
     AppletId_LibraryAppletMyPage       = 0x1A,        ///< 0100000000001013 "myPage"
+    AppletId_LibraryAppletSplay        = 0x64,        ///< 0100000000001048 "splay" [20.0.0+]
 } AppletId;
 
 /// LibraryAppletMode
