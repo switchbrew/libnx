@@ -57,7 +57,8 @@ Result tsOpenSession(TsSession *s, TsDeviceCode device_code) {
     if (hosversionBefore(8,0,0))
         return MAKERESULT(Module_Libnx, LibnxError_IncompatSysVer);
 
-    return serviceDispatchIn(&g_tsSrv, 4, ((u32)device_code),
+    u32 dev_code = ((u32)device_code);
+    return serviceDispatchIn(&g_tsSrv, 4, dev_code,
         .out_num_objects = 1,
         .out_objects = &s->s,
     );
