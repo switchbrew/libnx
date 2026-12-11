@@ -1,0 +1,103 @@
+
+target_sources(${PROJECT_NAME} PRIVATE
+    ../sf/sessionmgr.c
+    sm.c
+    smm.c
+)
+
+if (NINTENDO_SWITCH STREQUAL 1)
+    target_sources(${PROJECT_NAME} PRIVATE
+        acc.c
+        apm.c
+        applet.c
+        async.c
+        aud.c
+        audctl.c
+        auddev.c
+        audin.c
+        audout.c
+        audrec.c
+        audren.c
+        avm.c
+        bpc.c
+        bsd.c
+        bt.c
+        btdrv.c
+        btm.c
+        btmsys.c
+        btmu.c
+        capmtp.c
+        caps.c
+        capsa.c
+        capsc.c
+        capsdc.c
+        capssc.c
+        capssu.c
+        capsu.c
+        clkrst.c
+        csrng.c
+        ectx.c
+        fan.c
+        fatal.c
+        friends.c
+        fs.c
+        fsldr.c
+        fspr.c
+        gpio.c
+        grc.c
+        hid.c
+        hidbus.c
+        hiddbg.c
+        hidsys.c
+        htcs.c
+        hwopus.c
+        i2c.c
+        idlesys.c
+        ins.c
+        irs.c
+        lbl.c
+        ldn.c
+        ldr.c
+        lp2p.c
+        lr.c
+        mii.c
+        miiimg.c
+        mm.c
+        ncm.c
+        news.c
+        nfc.c
+        nifm.c
+        nim.c
+        notif.c
+        ns.c
+        nv.c
+        omm.c
+        ovln.c
+        pctl.c
+        pcv.c
+        pdm.c
+        pgl.c
+        pl.c
+        pm.c
+        psc.c
+        psm.c
+        ro.c
+        set.c
+        sfdnsres.c
+        spl.c
+        spsm.c
+        ssl.c
+        tc.c
+        time.c
+        ts.c
+        uart.c
+        usbds.c
+        usbhs.c
+        vi.c
+        wlaninf.c
+    )
+elseif (NINTENDO_SWITCH STREQUAL 2)
+    target_sources(${PROJECT_NAME} PRIVATE
+        # ...
+    )
+endif()

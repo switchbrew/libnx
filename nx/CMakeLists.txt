@@ -14,6 +14,10 @@ endif()
 add_library(${PROJECT_NAME} STATIC)
 set_target_properties(${PROJECT_NAME} PROPERTIES DEBUG_POSTFIX "d")
 
+if (NINTENDO_SWITCH STREQUAL 2)
+    set_target_properties(${PROJECT_NAME} PROPERTIES OUTPUT_NAME "oz")
+endif()
+
 # Add compiler flags
 target_compile_options(${PROJECT_NAME} PRIVATE
     # Common C/C++ options
@@ -43,14 +47,7 @@ dkp_add_embedded_binary_library(${PROJECT_NAME}_data
 )
 target_link_libraries(${PROJECT_NAME} PRIVATE ${PROJECT_NAME}_data)
 
-# Add source code files
-# Build system transition compromise: Using a glob to find source code files.
-# *** Do NOT do this in your project, add the files explicitly instead ***
-file(GLOB_RECURSE src_files CONFIGURE_DEPENDS
-    ${PROJECT_SOURCE_DIR}/source/*.c
-    ${PROJECT_SOURCE_DIR}/source/*.s
-)
-target_sources(${PROJECT_NAME} PRIVATE ${src_files})
+add_subdirectory(source)
 
 include(GNUInstallDirs)
 
