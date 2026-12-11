@@ -9,6 +9,7 @@
 Thumbs.db
 .*/
 !.github/
+build/
 debug/
 release/
 lib/

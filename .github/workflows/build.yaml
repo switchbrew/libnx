@@ -19,4 +19,4 @@ jobs:
           persist-credentials: false
 
       - name: build
-        run: make -C nx -j$(nproc)
+        run: cd nx && catnip nx_release nx_debug
