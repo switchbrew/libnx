@@ -27,6 +27,25 @@ static inline u64 armGetSystemTickFreq(void) {
     return ret;
 }
 
+#ifdef __SWITCH2__
+/**
+ * @brief Converts from nanoseconds to CPU ticks unit.
+ * @param ns Time in nanoseconds.
+ * @return Time in CPU ticks.
+ */
+static inline u64 armNsToTicks(u64 ns) {
+    return ns / 32 + (ns % 32 != 0);
+}
+
+/**
+ * @brief Converts from CPU ticks unit to nanoseconds.
+ * @param tick Time in ticks.
+ * @return Time in nanoseconds.
+ */
+static inline u64 armTicksToNs(u64 tick) {
+    return tick * 32;
+}
+#else
 /**
  * @brief Converts from nanoseconds to CPU ticks unit.
  * @param ns Time in nanoseconds.
@@ -44,3 +63,4 @@ static inline u64 armNsToTicks(u64 ns) {
 static inline u64 armTicksToNs(u64 tick) {
     return (tick * 625) / 12;
 }
+#endif
