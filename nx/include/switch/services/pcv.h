@@ -1,6 +1,7 @@
 /**
  * @file pcv.h
  * @brief PCV service IPC wrapper.
+ * @note This was removed with Switch 2.
  * @author SciresM
  * @copyright libnx Authors
  */
@@ -198,6 +199,8 @@ typedef enum {
     PcvClockRatesListType_Range    = 2,
 } PcvClockRatesListType;
 
+#ifndef __SWITCH2__
+
 /// Initialize pcv.
 Result pcvInitialize(void);
 
@@ -219,3 +222,5 @@ Result pcvSetVoltageEnabled(u32 power_domain, bool state);
 Result pcvGetVoltageEnabled(bool *isEnabled, u32 power_domain);
 /// Only available on [1.0.0-7.0.1].
 Result pcvGetPossibleClockRates(PcvModule module, u32 *rates, s32 max_count, PcvClockRatesListType *out_type, s32 *out_count);
+
+#endif

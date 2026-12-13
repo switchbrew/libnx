@@ -1,11 +1,15 @@
 /**
- * @file mmu.h
+ * @file mm.h
  * @brief Multimedia (mm) IPC wrapper.
+ * @note This was removed with Switch 2.
  * @author averne
  * @copyright libnx Authors
  */
 
 #pragma once
+
+#ifndef __SWITCH2__
+
 #include "../types.h"
 #include "../sf/service.h"
 
@@ -29,3 +33,5 @@ Result mmuRequestInitialize(MmuRequest *request, MmuModuleId module, u32 unk, bo
 Result mmuRequestFinalize(const MmuRequest *request);
 Result mmuRequestGet(const MmuRequest *request, u32 *out_freq_hz);
 Result mmuRequestSetAndWait(const MmuRequest *request, u32 freq_hz, s32 timeout);
+
+#endif

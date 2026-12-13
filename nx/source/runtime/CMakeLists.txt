@@ -7,12 +7,25 @@ target_sources(${PROJECT_NAME} PRIVATE
 
     alloc.c
     argv.c
+    btdev.c
     diag.c
     dynamic.c
     env.c
     hosversion.c
     init.c
+    nacp.c
     newlib.c
+    nxlink.c
+    nxlink_stdio.c
+    pad.c
+    resolver.c
+    ringcon.c
+
+    devices/convert_errno.c
+    devices/fs_dev.c
+    devices/path_buf.c
+    devices/romfs_dev.c
+    devices/socket.c
 
     util/inet_addr.c
 
@@ -30,22 +43,9 @@ target_sources(${PROJECT_NAME} PRIVATE
 
 if (NINTENDO_SWITCH STREQUAL 1)
     target_sources(${PROJECT_NAME} PRIVATE
-        nacp.c
-        nxlink.c
-        nxlink_stdio.c
-        pad.c
-        resolver.c
-        btdev.c
-        ringcon.c
-
         devices/console.c
         devices/console_debug.c
         devices/console_sw.c
-        devices/convert_errno.c
-        devices/fs_dev.c
-        devices/path_buf.c
-        devices/romfs_dev.c
-        devices/socket.c
         devices/usb_comms.c
     )
 elseif (NINTENDO_SWITCH STREQUAL 2)

@@ -1,10 +1,14 @@
 /**
  * @file btdrv.h
  * @brief Bluetooth driver (btdrv) service IPC wrapper.
+ * @note This was replaced by bt:sys with Switch 2.
  * @author yellows8, ndeadly
  * @copyright libnx Authors
  */
 #pragma once
+
+#ifndef __SWITCH2__
+
 #include "../types.h"
 #include "../kernel/event.h"
 #include "../services/btdrv_types.h"
@@ -1572,4 +1576,6 @@ void* btdrvCircularBufferRead(BtdrvCircularBuffer *c);
 bool btdrvCircularBufferFree(BtdrvCircularBuffer *c);
 
 ///@}
+
+#endif
 

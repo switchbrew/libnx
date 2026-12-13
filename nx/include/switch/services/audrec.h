@@ -1,10 +1,13 @@
 /**
  * @file audrec.h
  * @brief Audio Recorder IPC wrapper.
+ * @note This was removed with Switch 2.
  * @author plutoo
  * @copyright libnx Authors
  */
 #pragma once
+
+#ifndef __SWITCH2__
 
 #include "../types.h"
 #include "../audio/audio.h"
@@ -48,3 +51,5 @@ Result audrecRecorderRegisterBufferEvent(AudrecRecorder* recorder, Event* out_ev
 Result audrecRecorderAppendFinalOutputRecorderBuffer(AudrecRecorder* recorder, u64 buffer_client_ptr, FinalOutputRecorderBuffer* param);
 Result audrecRecorderGetReleasedFinalOutputRecorderBuffers(AudrecRecorder* recorder, u64* out_buffers, u64* inout_count, u64* out_released);
 void audrecRecorderClose(AudrecRecorder* recorder);
+
+#endif

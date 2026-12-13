@@ -10,7 +10,7 @@
 #include "../types.h"
 #include "../kernel/event.h"
 #include "../services/btdrv_types.h"
-#include "../services/btm.h"
+#include "../services/btm_types.h"
 #include "../sf/service.h"
 
 /// Initialize btm:u.

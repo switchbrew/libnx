@@ -75,7 +75,11 @@ Result _lp2pInitialize(Lp2pServiceType service_type) {
 
     if (R_FAILED(rc)) return rc;
 
+    #ifndef __SWITCH2__
     if (hosversionBefore(9,1,0))
+    #else
+    if (hosversionBefore(20,1,0))
+    #endif
         return MAKERESULT(Module_Libnx, LibnxError_IncompatSysVer);
 
     rc = smGetService(&g_lp2pSrv, serv_name);

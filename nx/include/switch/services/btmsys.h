@@ -1,9 +1,13 @@
 /**
  * @file btmsys.h
  * @brief btm:sys (btm system) service IPC wrapper.
+ * @note This was replaced by bt:* with Switch 2.
  * @author yellows8
  */
 #pragma once
+
+#ifndef __SWITCH2__
+
 #include "../types.h"
 #include "../kernel/event.h"
 #include "../services/btdrv_types.h"
@@ -183,3 +187,5 @@ Result btmsysRequestAudioDeviceConnectionRejection(void);
  * @note Only available on [13.0.0+].
  */
 Result btmsysCancelAudioDeviceConnectionRejection(void);
+
+#endif

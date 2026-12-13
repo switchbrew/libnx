@@ -1,10 +1,14 @@
 /**
  * @file btm.h
  * @brief btm service IPC wrapper.
+ * @note This was replaced by bt:* with Switch 2.
  * @note See also: https://switchbrew.org/wiki/BTM_services
  * @author yellows8
  */
 #pragma once
+
+#ifndef __SWITCH2__
+
 #include "../types.h"
 #include "../kernel/event.h"
 #include "../services/btdrv_types.h"
@@ -514,3 +518,5 @@ Result btmGetShortenedDeviceInfo(BtmProfile profile, BtmShortenedDeviceInfo *out
  * @param[out] total_out Total output entries.
  */
 Result btmGetShortenedDeviceCondition(BtmProfile profile, BtmShortenedDeviceCondition *out, size_t count, s32 *total_out);
+
+#endif

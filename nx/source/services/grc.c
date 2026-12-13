@@ -5,13 +5,17 @@
 #include "audio/audio.h"
 #include "runtime/hosversion.h"
 
+#ifndef __SWITCH2__
 static Service g_grcdSrv;
+#endif
 
 static void _grcGameMovieTrimmerClose(GrcGameMovieTrimmer *t);
 
+#ifndef __SWITCH2__
 static Result _grcCmdNoIO(Service* srv, u32 cmd_id) {
     return serviceDispatch(srv, cmd_id);
 }
+#endif
 
 static Result _grcCmdInU64NoOut(Service* srv, u64 inval, u32 cmd_id) {
     return serviceDispatchIn(srv, cmd_id, inval);
@@ -355,6 +359,7 @@ Result grcMovieMakerEncodeAudioSample(GrcMovieMaker *m, const void* buffer, size
 
 // grc:d
 
+#ifndef __SWITCH2__
 NX_GENERATE_SERVICE_GUARD(grcd);
 
 Result _grcdInitialize(void) {
@@ -392,4 +397,5 @@ Result grcdTransfer(GrcStream stream, void* buffer, size_t size, u32 *num_frames
     }
     return rc;
 }
+#endif
 

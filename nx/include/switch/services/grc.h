@@ -166,10 +166,12 @@ Result grcMovieMakerEncodeAudioSample(GrcMovieMaker *m, const void* buffer, size
 
 ///@}
 
+#ifndef __SWITCH2__
+
 ///@name grc:d
 ///@{
 
-/// Initialize grc:d.
+/// Initialize grc:d. This was removed with Switch 2.
 Result grcdInitialize(void);
 
 /// Exit grc:d.
@@ -194,4 +196,6 @@ Result grcdBegin(void);
 Result grcdTransfer(GrcStream stream, void* buffer, size_t size, u32 *num_frames, u32 *data_size, u64 *start_timestamp);
 
 ///@}
+
+#endif
 

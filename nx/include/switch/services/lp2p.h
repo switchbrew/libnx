@@ -1,7 +1,7 @@
 /**
  * @file lp2p.h
  * @brief lp2p service IPC wrapper, for local-WLAN communications with accessories. See also: https://switchbrew.org/wiki/LDN_services
- * @note Only available on [9.1.0+].
+ * @note Only available on [9.1.0+] ([S2] [20.1.0+]).
  * @author yellows8
  * @copyright libnx Authors
  */
