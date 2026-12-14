@@ -16,6 +16,13 @@ typedef struct SmServiceName {
     char name[8];
 } SmServiceName;
 
+/// ServiceSpaceSet, only used for [S2] [20.0.0+].
+typedef enum {
+    SmServiceSpaceSet_Ounce      = 1, ///< Default / Ounce
+    SmServiceSpaceSet_Nx         = 2, ///< Nx
+    SmServiceSpaceSet_OunceAndNx = 3, ///< OunceAndNx
+} SmServiceSpaceSet;
+
 /// Converts a service name into a 64-bit integer.
 NX_CONSTEXPR u64 smServiceNameToU64(SmServiceName name)
 {
@@ -111,31 +118,33 @@ Handle smGetServiceOverride(SmServiceName name);
 /**
  * @brief Creates and registers a new service within SM.
  * @param[out] handle_out Variable containing IPC port handle.
+ * @param[in] service_space_set \ref SmServiceSpaceSet
  * @param[in] name Name of the service.
  * @param[in] is_light "Is light"
  * @param[in] max_sessions Maximum number of concurrent sessions that the service will accept.
  * @return Result code.
  */
-Result smRegisterService(Handle* handle_out, SmServiceName name, bool is_light, s32 max_sessions);
+Result smRegisterService(Handle* handle_out, SmServiceSpaceSet service_space_set, SmServiceName name, bool is_light, s32 max_sessions);
 
 /// Same as \ref smRegisterService, but always using cmif serialization.
 Result smRegisterServiceCmif(Handle* handle_out, SmServiceName name, bool is_light, s32 max_sessions);
 
 /// Same as \ref smRegisterService, but always using tipc serialization.
-Result smRegisterServiceTipc(Handle* handle_out, SmServiceName name, bool is_light, s32 max_sessions);
+Result smRegisterServiceTipc(Handle* handle_out, SmServiceSpaceSet service_space_set, SmServiceName name, bool is_light, s32 max_sessions);
 
 /**
  * @brief Unregisters a previously registered service in SM.
+ * @param[in] service_space_set \ref SmServiceSpaceSet
  * @param[in] name Name of the service.
  * @return Result code.
  */
-Result smUnregisterService(SmServiceName name);
+Result smUnregisterService(SmServiceSpaceSet service_space_set, SmServiceName name);
 
 /// Same as \ref smUnregisterService, but always using cmif serialization.
 Result smUnregisterServiceCmif(SmServiceName name);
 
 /// Same as \ref smUnregisterService, but always using tipc serialization.
-Result smUnregisterServiceTipc(SmServiceName name);
+Result smUnregisterServiceTipc(SmServiceSpaceSet service_space_set, SmServiceName name);
 
 /**
  * @brief Detaches the current SM session.

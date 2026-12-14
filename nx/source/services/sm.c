@@ -110,9 +110,9 @@ Result smGetServiceOriginal(Handle* handle_out, SmServiceName name) {
     );
 }
 
-Result smRegisterService(Handle* handle_out, SmServiceName name, bool is_light, s32 max_sessions) {
+Result smRegisterService(Handle* handle_out, SmServiceSpaceSet service_space_set, SmServiceName name, bool is_light, s32 max_sessions) {
     if (_smShouldUseTipc())
-        return smRegisterServiceTipc(handle_out, name, is_light, max_sessions);
+        return smRegisterServiceTipc(handle_out, service_space_set, name, is_light, max_sessions);
     else
         return smRegisterServiceCmif(handle_out, name, is_light, max_sessions);
 }
@@ -130,7 +130,23 @@ Result smRegisterServiceCmif(Handle* handle_out, SmServiceName name, bool is_lig
     );
 }
 
-Result smRegisterServiceTipc(Handle* handle_out, SmServiceName name, bool is_light, s32 max_sessions) {
+Result smRegisterServiceTipc(Handle* handle_out, SmServiceSpaceSet service_space_set, SmServiceName name, bool is_light, s32 max_sessions) {
+    #ifdef __SWITCH2__
+    if (hosversionAtLeast(20,0,0)) {
+        const struct {
+            u32 service_space_set; // [S2] [20.0.0+]
+            SmServiceName service_name;
+            s32 max_sessions;
+            u8 is_light;
+        } in = { service_space_set, name, max_sessions, is_light!=0 };
+
+        return tipcDispatchIn(&g_smSrv.tipc, 2, in,
+            .out_handle_attrs = { SfOutHandleAttr_HipcMove },
+            .out_handles = handle_out,
+        );
+    }
+    #endif
+
     const struct {
         SmServiceName service_name;
         s32 max_sessions;
@@ -143,9 +159,9 @@ Result smRegisterServiceTipc(Handle* handle_out, SmServiceName name, bool is_lig
     );
 }
 
-Result smUnregisterService(SmServiceName name) {
+Result smUnregisterService(SmServiceSpaceSet service_space_set, SmServiceName name) {
     if (_smShouldUseTipc())
-        return smUnregisterServiceTipc(name);
+        return smUnregisterServiceTipc(service_space_set, name);
     else
         return smUnregisterServiceCmif(name);
 }
@@ -154,7 +170,18 @@ Result smUnregisterServiceCmif(SmServiceName name) {
     return serviceDispatchIn(&g_smSrv.cmif, 3, name);
 }
 
-Result smUnregisterServiceTipc(SmServiceName name) {
+Result smUnregisterServiceTipc(SmServiceSpaceSet service_space_set, SmServiceName name) {
+    #ifdef __SWITCH2__
+    if (hosversionAtLeast(20,0,0)) {
+        const struct {
+            u32 service_space_set; // [S2] [20.0.0+]
+            SmServiceName service_name;
+        } in = { service_space_set, name };
+
+        return tipcDispatchIn(&g_smSrv.tipc, 3, in);
+    }
+    #endif
+
     return tipcDispatchIn(&g_smSrv.tipc, 3, name);
 }
 
