@@ -77,11 +77,13 @@ NX_GENERATE_SERVICE_GUARD(fs);
 Result _fsInitialize(void) {
     Result rc = smGetService(&g_fsSrv, "fsp-srv");
 
+    u32 own_handle = g_fsSrv.own_handle;
+
     if (R_SUCCEEDED(rc)) {
         rc = serviceConvertToDomain(&g_fsSrv);
     }
 
-    if (R_SUCCEEDED(rc)) {
+    if (R_SUCCEEDED(rc) && own_handle) { // We need to skip this when we're using an overridden service-handle.
         u64 pid_placeholder = 0;
         serviceAssumeDomain(&g_fsSrv);
         rc = serviceDispatchIn(&g_fsSrv, 1, pid_placeholder, .in_send_pid = true);
