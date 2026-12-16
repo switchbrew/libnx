@@ -16,8 +16,6 @@ static struct {
     Handle handle;
 } g_smOverrides[MAX_OVERRIDES];
 
-static Service g_smSmOverrides[MAX_OVERRIDES];
-
 static size_t g_smOverridesNum = 0;
 static size_t g_smSmOverridesNum = 0;
 
