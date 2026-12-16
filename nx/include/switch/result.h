@@ -78,7 +78,7 @@ enum {
 
 /// Sm error codes
 enum {
-    SmError_NotAllowed=7,
+    SmError_NotAllowed=8,
 };
 
 /// libnx error codes
