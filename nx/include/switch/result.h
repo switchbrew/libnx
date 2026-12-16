@@ -28,6 +28,7 @@
 /// Module values
 enum {
     Module_Kernel=1,
+    Module_Sm=21,
     Module_Libnx=345,
     Module_HomebrewAbi=346,
     Module_HomebrewLoader=347,
@@ -73,6 +74,11 @@ enum {
     KernelError_IpcMapFailed=259,
     KernelError_IpcCmdbufTooSmall=260,
     KernelError_NotDebugged=520,
+};
+
+/// Sm error codes
+enum {
+    SmError_NotAllowed=7,
 };
 
 /// libnx error codes

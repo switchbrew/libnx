@@ -114,6 +114,10 @@ void envSetup(void* ctx, Handle main_thread, LoaderReturnFn saved_lr)
             g_syscallHints[2] = ent->Value[0];
             break;
 
+        case EntryType_OverrideSm:
+            smAddSmOverrideHandle(ent->Value[0]);
+            break;
+
         default:
             if (ent->Flags & EntryFlag_IsMandatory)
             {

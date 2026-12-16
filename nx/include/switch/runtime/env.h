@@ -38,6 +38,7 @@ enum {
     EntryType_UserIdStorage=15,       ///< Provides persistent storage for the preselected user id.
     EntryType_HosVersion=16,          ///< Provides the currently running Horizon OS version.
     EntryType_SyscallAvailableHint2=17, ///< Provides syscall availability hints (SVCs 0x80..0xBF).
+    EntryType_OverrideSm=18,            ///< Provides sm override information.
 };
 
 enum {

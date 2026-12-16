@@ -178,3 +178,9 @@ TipcService *smGetServiceSessionTipc(void);
  * @param[in] handle IPC session handle.
  */
 void smAddOverrideHandle(SmServiceName name, Handle handle);
+
+/**
+ * @brief Adds a sm override IPC service handle.
+ * @param[in] handle IPC session handle.
+ */
+void smAddSmOverrideHandle(Handle handle);

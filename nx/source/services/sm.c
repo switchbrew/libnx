@@ -4,19 +4,22 @@
 #include "runtime/hosversion.h"
 #include "runtime/diag.h"
 
+#define MAX_OVERRIDES 32
+
 static union {
     Service cmif;
     TipcService tipc;
-} g_smSrv;
-
-#define MAX_OVERRIDES 32
+} g_smSrv[MAX_OVERRIDES+1];
 
 static struct {
     SmServiceName name;
     Handle handle;
 } g_smOverrides[MAX_OVERRIDES];
 
+static Service g_smSmOverrides[MAX_OVERRIDES];
+
 static size_t g_smOverridesNum = 0;
+static size_t g_smSmOverridesNum = 0;
 
 static bool _smShouldUseTipc(void) {
     return hosversionIsAtmosphere() || hosversionAtLeast(12,0,0);
@@ -42,15 +45,26 @@ Handle smGetServiceOverride(SmServiceName name) {
     return INVALID_HANDLE;
 }
 
+void smAddSmOverrideHandle(Handle handle) {
+    if (g_smSmOverridesNum == MAX_OVERRIDES)
+        diagAbortWithResult(MAKERESULT(Module_Libnx, LibnxError_TooManyOverrides));
+
+    Service *service_out = &g_smSrv[1+g_smSmOverridesNum].cmif;
+    serviceCreate(service_out, handle);
+    service_out->own_handle = false;
+
+    g_smSmOverridesNum++;
+}
+
 NX_GENERATE_SERVICE_GUARD(sm);
 
 static Result _smCmifCmdInPid(u32 cmd_id) {
     u64 pid_placeholder = 0;
-    return serviceDispatchIn(&g_smSrv.cmif, cmd_id, pid_placeholder, .in_send_pid = true);
+    return serviceDispatchIn(&g_smSrv[0].cmif, cmd_id, pid_placeholder, .in_send_pid = true);
 }
 
 static Result _smTipcCmdInPid(u32 cmd_id) {
-    return tipcDispatch(&g_smSrv.tipc, cmd_id, .in_send_pid = true);
+    return tipcDispatch(&g_smSrv[0].tipc, cmd_id, .in_send_pid = true);
 }
 
 Result _smInitialize(void) {
@@ -64,7 +78,7 @@ Result _smInitialize(void) {
     // Call RegisterClient. This is unconditionally done through cmif,
     // see comment in smGetServiceOriginal for more details.
     if (R_SUCCEEDED(rc)) {
-        serviceCreate(&g_smSrv.cmif, sm_handle);
+        serviceCreate(&g_smSrv[0].cmif, sm_handle);
         rc = _smCmifCmdInPid(0); // RegisterClient
     }
 
@@ -72,15 +86,15 @@ Result _smInitialize(void) {
 }
 
 void _smCleanup(void) {
-    serviceClose(&g_smSrv.cmif);
+    serviceClose(&g_smSrv[0].cmif);
 }
 
 Service *smGetServiceSession(void) {
-    return &g_smSrv.cmif;
+    return &g_smSrv[0].cmif;
 }
 
 TipcService *smGetServiceSessionTipc(void) {
-    return &g_smSrv.tipc;
+    return &g_smSrv[0].tipc;
 }
 
 Result smGetServiceWrapper(Service* service_out, SmServiceName name) {
@@ -102,12 +116,17 @@ Result smGetServiceWrapper(Service* service_out, SmServiceName name) {
 }
 
 Result smGetServiceOriginal(Handle* handle_out, SmServiceName name) {
+    Result rc=0;
     // Even though GetServiceHandle is also available through tipc, we choose to only
     // call this command through cmif, since that is available on all system versions.
-    return serviceDispatchIn(&g_smSrv.cmif, 1, name,
-        .out_handle_attrs = { SfOutHandleAttr_HipcMove },
-        .out_handles = handle_out,
-    );
+    for (size_t i=0; i<g_smSmOverridesNum+1; i++) {
+        rc = serviceDispatchIn(&g_smSrv[i].cmif, 1, name,
+            .out_handle_attrs = { SfOutHandleAttr_HipcMove },
+            .out_handles = handle_out,
+        );
+        if (rc != MAKERESULT(Module_Sm, SmError_NotAllowed)) break;
+    }
+    return rc;
 }
 
 Result smRegisterService(Handle* handle_out, SmServiceSpaceSet service_space_set, SmServiceName name, bool is_light, s32 max_sessions) {
@@ -118,19 +137,25 @@ Result smRegisterService(Handle* handle_out, SmServiceSpaceSet service_space_set
 }
 
 Result smRegisterServiceCmif(Handle* handle_out, SmServiceName name, bool is_light, s32 max_sessions) {
+    Result rc=0;
+
     const struct {
         SmServiceName service_name;
         u8 is_light;
         s32 max_sessions;
     } in = { name, is_light!=0, max_sessions };
 
-    return serviceDispatchIn(&g_smSrv.cmif, 2, in,
-        .out_handle_attrs = { SfOutHandleAttr_HipcMove },
-        .out_handles = handle_out,
-    );
+    for (size_t i=0; i<g_smSmOverridesNum+1; i++) {
+        rc = serviceDispatchIn(&g_smSrv[i].cmif, 2, in,
+            .out_handle_attrs = { SfOutHandleAttr_HipcMove },
+            .out_handles = handle_out,
+        );
+        if (rc != MAKERESULT(Module_Sm, SmError_NotAllowed)) break;
+    }
+    return rc;
 }
 
-Result smRegisterServiceTipc(Handle* handle_out, SmServiceSpaceSet service_space_set, SmServiceName name, bool is_light, s32 max_sessions) {
+static Result _smRegisterServiceTipc(TipcService* s, Handle* handle_out, SmServiceSpaceSet service_space_set, SmServiceName name, bool is_light, s32 max_sessions) {
     #ifdef __SWITCH2__
     if (hosversionAtLeast(20,0,0)) {
         const struct {
@@ -140,7 +165,7 @@ Result smRegisterServiceTipc(Handle* handle_out, SmServiceSpaceSet service_space
             u8 is_light;
         } in = { service_space_set, name, max_sessions, is_light!=0 };
 
-        return tipcDispatchIn(&g_smSrv.tipc, 2, in,
+        return tipcDispatchIn(s, 2, in,
             .out_handle_attrs = { SfOutHandleAttr_HipcMove },
             .out_handles = handle_out,
         );
@@ -153,10 +178,19 @@ Result smRegisterServiceTipc(Handle* handle_out, SmServiceSpaceSet service_space
         u8 is_light;
     } in = { name, max_sessions, is_light!=0 };
 
-    return tipcDispatchIn(&g_smSrv.tipc, 2, in,
+    return tipcDispatchIn(s, 2, in,
         .out_handle_attrs = { SfOutHandleAttr_HipcMove },
         .out_handles = handle_out,
     );
+}
+
+Result smRegisterServiceTipc(Handle* handle_out, SmServiceSpaceSet service_space_set, SmServiceName name, bool is_light, s32 max_sessions) {
+    Result rc=0;
+    for (size_t i=0; i<g_smSmOverridesNum+1; i++) {
+        rc = _smRegisterServiceTipc(&g_smSrv[i].tipc, handle_out, service_space_set, name, is_light, max_sessions);
+        if (rc != MAKERESULT(Module_Sm, SmError_NotAllowed)) break;
+    }
+    return rc;
 }
 
 Result smUnregisterService(SmServiceSpaceSet service_space_set, SmServiceName name) {
@@ -167,10 +201,15 @@ Result smUnregisterService(SmServiceSpaceSet service_space_set, SmServiceName na
 }
 
 Result smUnregisterServiceCmif(SmServiceName name) {
-    return serviceDispatchIn(&g_smSrv.cmif, 3, name);
+    Result rc=0;
+    for (size_t i=0; i<g_smSmOverridesNum+1; i++) {
+        rc = serviceDispatchIn(&g_smSrv[i].cmif, 3, name);
+        if (rc != MAKERESULT(Module_Sm, SmError_NotAllowed)) break;
+    }
+    return rc;
 }
 
-Result smUnregisterServiceTipc(SmServiceSpaceSet service_space_set, SmServiceName name) {
+static Result _smUnregisterServiceTipc(TipcService* s, SmServiceSpaceSet service_space_set, SmServiceName name) {
     #ifdef __SWITCH2__
     if (hosversionAtLeast(20,0,0)) {
         const struct {
@@ -178,11 +217,20 @@ Result smUnregisterServiceTipc(SmServiceSpaceSet service_space_set, SmServiceNam
             SmServiceName service_name;
         } in = { service_space_set, name };
 
-        return tipcDispatchIn(&g_smSrv.tipc, 3, in);
+        return tipcDispatchIn(s, 3, in);
     }
     #endif
 
-    return tipcDispatchIn(&g_smSrv.tipc, 3, name);
+    return tipcDispatchIn(s, 3, name);
+}
+
+Result smUnregisterServiceTipc(SmServiceSpaceSet service_space_set, SmServiceName name) {
+    Result rc=0;
+    for (size_t i=0; i<g_smSmOverridesNum+1; i++) {
+        rc = _smUnregisterServiceTipc(&g_smSrv[i].tipc, service_space_set, name);
+        if (rc != MAKERESULT(Module_Sm, SmError_NotAllowed)) break;
+    }
+    return rc;
 }
 
 Result smDetachClient(void) {
