@@ -1,15 +1,55 @@
 /**
  * @file nro.h
- * @brief NRO headers.
+ * @brief NRO/NRR headers.
  * @copyright libnx Authors
  */
 
 #pragma once
 
-#define NROHEADER_MAGIC 0x304f524e
+#define NRRHEADER_MAGIC 0x3052524E
+
+#define NROHEADER_MAGIC 0x304F524E
 
 #define NROASSETHEADER_MAGIC 0x54455341
 #define NROASSETHEADER_VERSION 0
+
+typedef struct {
+    u32 signature; // magicnum
+    u8 sign_key_generation;
+    u8 reserved_x5[0xB];
+} NrrHeaderStart;
+
+typedef struct {
+    u64 program_id;
+    u32 size;
+    u8 nrr_kind;
+    u8 reserved[0x3];
+    u32 hash_list_offset_address;
+    u32 num_hash;
+    u8 reserved2[0x8];
+    u8 nro_hash_list[];
+} NrrHeaderEnd;
+
+typedef struct {
+    u64 program_id_mask;
+    u64 program_id_pattern;
+    u8 reserved[0x10];
+} NrrCertificationStart;
+
+/// NrrCertification for Nx.
+typedef struct {
+    NrrCertificationStart cert_start;
+    u8 public_key[0x100];
+    u8 sign[0x100];
+} NrrCertificationNx;
+
+/// NrrHeader for Nx.
+typedef struct {
+    NrrHeaderStart header_start;
+    NrrCertificationNx certification;
+    u8 sign[0x100];
+    NrrHeaderEnd header_end;
+} NrrHeaderNx;
 
 /// Entry for each segment in the codebin.
 typedef struct {
