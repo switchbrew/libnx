@@ -12,10 +12,15 @@
 /// NvServiceType, for __nx_nv_service_type.
 typedef enum {
     NvServiceType_Auto                  = -1,  ///< This is the default. Automatically select the type using \ref appletGetAppletType.
-    NvServiceType_Application           = 0,   ///< Initializes nvdrv.
-    NvServiceType_Applet                = 1,   ///< Initializes nvdrv:a.
+    #ifndef __SWITCH2__
+    NvServiceType_Application           = 0,   ///< [S1] Initializes nvdrv.
+    NvServiceType_Applet                = 1,   ///< [S1] Initializes nvdrv:a.
+    #endif
     NvServiceType_System                = 2,   ///< Initializes nvdrv:s.
     NvServiceType_Factory               = 3,   ///< Initializes nvdrv:t.
+    #ifdef __SWITCH2__
+    NvServiceType_Video                 = 4,   ///< [S2] Initializes nvdrv:v.
+    #endif
 } NvServiceType;
 
 /// Initialize nvdrv*.
