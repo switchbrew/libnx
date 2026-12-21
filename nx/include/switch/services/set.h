@@ -992,11 +992,14 @@ Result setsysGetNetworkSettings(s32 *total_out, SetSysNetworkSettings *settings,
  */
 Result setsysGetFirmwareVersion(SetSysFirmwareVersion *out);
 
+#ifndef __SWITCH2__
 /**
  * @brief GetFirmwareVersionDigest
+ * @note Only available on [S1] [5.0.0-22.5.0].
  * @param[out] out \ref SetSysFirmwareVersionDigest
  */
 Result setsysGetFirmwareVersionDigest(SetSysFirmwareVersionDigest *out);
+#endif
 
 /**
  * @brief GetLockScreenFlag
@@ -1022,8 +1025,10 @@ Result setsysGetBacklightSettings(SetSysBacklightSettings *out);
  */
 Result setsysSetBacklightSettings(const SetSysBacklightSettings *settings);
 
+#ifndef __SWITCH2__
 /**
  * @brief SetBluetoothDevicesSettings
+ * @note This was removed with [S2].
  * @param[in] settings Input array of \ref SetSysBluetoothDevicesSettings.
  * @param[in] count Size of the settings array in entries.
  */
@@ -1031,11 +1036,13 @@ Result setsysSetBluetoothDevicesSettings(const SetSysBluetoothDevicesSettings *s
 
 /**
  * @brief GetBluetoothDevicesSettings
+ * @note This was removed with [S2].
  * @param[out] total_out Total output entries.
  * @param[out] settings Output array of \ref SetSysBluetoothDevicesSettings.
  * @param[in] count Size of the settings array in entries.
  */
 Result setsysGetBluetoothDevicesSettings(s32 *total_out, SetSysBluetoothDevicesSettings *settings, s32 count);
+#endif
 
 /**
  * @brief GetExternalSteadyClockSourceId
@@ -1108,29 +1115,35 @@ Result setsysGetColorSetId(ColorSetId *out);
 /// Sets the current system theme.
 Result setsysSetColorSetId(ColorSetId id);
 
+#ifndef __SWITCH2__
 /**
  * @brief GetConsoleInformationUploadFlag
+ * @note This was removed with [S2].
  * @param[out] out Output flag.
  */
 Result setsysGetConsoleInformationUploadFlag(bool *out);
 
 /**
  * @brief SetConsoleInformationUploadFlag
+ * @note This was removed with [S2].
  * @param[in] flag Input flag.
  */
 Result setsysSetConsoleInformationUploadFlag(bool flag);
 
 /**
  * @brief GetAutomaticApplicationDownloadFlag
+ * @note This was removed with [S2].
  * @param[out] out Output flag.
  */
 Result setsysGetAutomaticApplicationDownloadFlag(bool *out);
 
 /**
  * @brief SetAutomaticApplicationDownloadFlag
+ * @note This was removed with [S2].
  * @param[in] flag Input flag.
  */
 Result setsysSetAutomaticApplicationDownloadFlag(bool flag);
+#endif
 
 /**
  * @brief GetNotificationSettings
@@ -1251,29 +1264,35 @@ Result setsysGetQuestFlag(bool *out);
  */
 Result setsysSetQuestFlag(bool flag);
 
+#ifndef __SWITCH2__
 /**
  * @brief GetDataDeletionSettings
+ * @note This was removed with [S2].
  * @param[out] out \ref SetSysDataDeletionSettings
  */
 Result setsysGetDataDeletionSettings(SetSysDataDeletionSettings *out);
 
 /**
  * @brief SetDataDeletionSettings
+ * @note This was removed with [S2].
  * @param[in] settings \ref SetSysDataDeletionSettings
  */
 Result setsysSetDataDeletionSettings(const SetSysDataDeletionSettings *settings);
 
 /**
  * @brief GetInitialSystemAppletProgramId
+ * @note This was removed with [S2].
  * @param[out] out output ProgramId.
  */
 Result setsysGetInitialSystemAppletProgramId(u64 *out);
 
 /**
  * @brief GetOverlayDispProgramId
+ * @note This was removed with [S2].
  * @param[out] out output ProgramId.
  */
 Result setsysGetOverlayDispProgramId(u64 *out);
+#endif
 
 /**
  * @brief GetDeviceTimeZoneLocationName
@@ -1287,19 +1306,23 @@ Result setsysGetDeviceTimeZoneLocationName(TimeLocationName *out);
  */
 Result setsysSetDeviceTimeZoneLocationName(const TimeLocationName *name);
 
+#ifndef __SWITCH2__
 /**
  * @brief GetWirelessCertificationFileSize
+ * @note This was removed with [S2].
  * @param[out] out_size Output size.
  */
 Result setsysGetWirelessCertificationFileSize(u64 *out_size);
 
 /**
  * @brief GetWirelessCertificationFile
+ * @note This was removed with [S2].
  * @param[out] buffer Output buffer.
  * @param[in] size Output buffer size.
  * @param[out] out_size Output size.
  */
 Result setsysGetWirelessCertificationFile(void* buffer, size_t size, u64 *out_size);
+#endif
 
 /**
  * @brief SetRegionCode
@@ -1349,17 +1372,21 @@ Result setsysGetPrimaryAlbumStorage(SetSysPrimaryAlbumStorage *out);
  */
 Result setsysSetPrimaryAlbumStorage(SetSysPrimaryAlbumStorage storage);
 
+#ifndef __SWITCH2__
 /**
  * @brief GetUsb30EnableFlag
+ * @note This was removed with [S2].
  * @param[out] out Output flag.
  */
 Result setsysGetUsb30EnableFlag(bool *out);
 
 /**
  * @brief SetUsb30EnableFlag
+ * @note This was removed with [S2].
  * @param[in] flag Input flag.
  */
 Result setsysSetUsb30EnableFlag(bool flag);
+#endif
 
 /**
  * @brief Gets the \ref SetBatteryLot.
@@ -1409,17 +1436,21 @@ Result setsysGetWirelessLanEnableFlag(bool *out);
  */
 Result setsysSetWirelessLanEnableFlag(bool flag);
 
+#ifndef __SWITCH2__
 /**
  * @brief GetInitialLaunchSettings
+ * @note This was removed with [S2].
  * @param[out] out \ref SetSysInitialLaunchSettings
  */
 Result setsysGetInitialLaunchSettings(SetSysInitialLaunchSettings *out);
 
 /**
  * @brief SetInitialLaunchSettings
+ * @note This was removed with [S2].
  * @param[in] settings \ref SetSysInitialLaunchSettings
  */
 Result setsysSetInitialLaunchSettings(const SetSysInitialLaunchSettings *settings);
+#endif
 
 /**
  * @brief Gets the system's nickname.
@@ -1440,17 +1471,21 @@ Result setsysSetDeviceNickname(const SetSysDeviceNickName *nickname);
  */
 Result setsysGetProductModel(SetSysProductModel *model);
 
+#ifndef __SWITCH2__
 /**
  * @brief GetLdnChannel
+ * @note This was removed with [S2].
  * @param[out] out Output LdnChannel.
  */
 Result setsysGetLdnChannel(s32 *out);
 
 /**
  * @brief SetLdnChannel
+ * @note This was removed with [S2].
  * @param[in] channel Input LdnChannel.
  */
 Result setsysSetLdnChannel(s32 channel);
+#endif
 
 /**
  * @brief Gets an event that settings will signal on flag change.
@@ -1546,9 +1581,11 @@ Result setsysGetAutoUpdateEnableFlag(bool *out);
  */
 Result setsysSetAutoUpdateEnableFlag(bool flag);
 
+#ifndef __SWITCH2__
 /**
  * @brief GetNxControllerSettings
- * @note On [13.0.0+] \ref setsysGetNxControllerSettingsEx should be used instead.
+ * @note Only available on [2.0.0+]. On [13.0.0+] \ref setsysGetNxControllerSettingsEx should be used instead.
+ * @note This was removed with [S2].
  * @param[out] total_out Total output entries.
  * @param[out] settings Output array of \ref SetSysNxControllerLegacySettings.
  * @param[in] count Size of the settings array in entries.
@@ -1557,11 +1594,13 @@ Result setsysGetNxControllerSettings(s32 *total_out, SetSysNxControllerLegacySet
 
 /**
  * @brief SetNxControllerSettings
- * @note On [13.0.0+] \ref setsysSetNxControllerSettingsEx should be used instead.
+ * @note Only available on [2.0.0+]. On [13.0.0+] \ref setsysSetNxControllerSettingsEx should be used instead.
+ * @note This was removed with [S2].
  * @param[in] settings Input array of \ref SetSysNxControllerLegacySettings.
  * @param[in] count Size of the settings array in entries.
  */
 Result setsysSetNxControllerSettings(const SetSysNxControllerLegacySettings *settings, s32 count);
+#endif
 
 /**
  * @brief GetBatteryPercentageFlag
@@ -1577,19 +1616,21 @@ Result setsysGetBatteryPercentageFlag(bool *out);
  */
 Result setsysSetBatteryPercentageFlag(bool flag);
 
+#ifndef __SWITCH2__
 /**
  * @brief GetExternalRtcResetFlag
- * @note Only available on [2.0.0+].
+ * @note Only available on [S1] [2.0.0+].
  * @param[out] out Output flag.
  */
 Result setsysGetExternalRtcResetFlag(bool *out);
 
 /**
  * @brief SetExternalRtcResetFlag
- * @note Only available on [2.0.0+].
+ * @note Only available on [S1] [2.0.0+].
  * @param[in] flag Input flag.
  */
 Result setsysSetExternalRtcResetFlag(bool flag);
+#endif
 
 /**
  * @brief GetUsbFullKeyEnableFlag
@@ -1647,33 +1688,35 @@ Result setsysGetHeadphoneVolumeWarningCount(u32 *out);
  */
 Result setsysSetHeadphoneVolumeWarningCount(u32 count);
 
+#ifndef __SWITCH2__
 /**
  * @brief GetBluetoothAfhEnableFlag
- * @note Only available on [3.0.0+].
+ * @note Only available on [S1] [3.0.0+].
  * @param[out] out Output flag.
  */
 Result setsysGetBluetoothAfhEnableFlag(bool *out);
 
 /**
  * @brief SetBluetoothAfhEnableFlag
- * @note Only available on [3.0.0+].
+ * @note Only available on [S1] [3.0.0+].
  * @param[in] flag Input flag.
  */
 Result setsysSetBluetoothAfhEnableFlag(bool flag);
 
 /**
  * @brief GetBluetoothBoostEnableFlag
- * @note Only available on [3.0.0+].
+ * @note Only available on [S1] [3.0.0+].
  * @param[out] out Output flag.
  */
 Result setsysGetBluetoothBoostEnableFlag(bool *out);
 
 /**
  * @brief SetBluetoothBoostEnableFlag
- * @note Only available on [3.0.0+].
+ * @note Only available on [S1] [3.0.0+].
  * @param[in] flag Input flag.
  */
 Result setsysSetBluetoothBoostEnableFlag(bool flag);
+#endif
 
 /**
  * @brief GetInRepairProcessEnableFlag
@@ -1689,19 +1732,21 @@ Result setsysGetInRepairProcessEnableFlag(bool *out);
  */
 Result setsysSetInRepairProcessEnableFlag(bool flag);
 
+#ifndef __SWITCH2__
 /**
  * @brief GetHeadphoneVolumeUpdateFlag
- * @note Only available on [3.0.0+].
+ * @note Only available on [S1] [3.0.0+].
  * @param[out] out Output flag.
  */
 Result setsysGetHeadphoneVolumeUpdateFlag(bool *out);
 
 /**
  * @brief SetHeadphoneVolumeUpdateFlag
- * @note Only available on [3.0.0+].
+ * @note Only available on [S1] [3.0.0+].
  * @param[in] flag Input flag.
  */
 Result setsysSetHeadphoneVolumeUpdateFlag(bool flag);
+#endif
 
 /**
  * @brief NeedsToUpdateHeadphoneVolume
@@ -1769,61 +1814,63 @@ Result setsysGetAppletLaunchFlags(u32 *out);
  */
 Result setsysSetAppletLaunchFlags(u32 flags);
 
+#ifndef __SWITCH2__
 /**
  * @brief GetConsoleSixAxisSensorAccelerationBias
- * @note Only available on [4.0.0+].
+ * @note Only available on [S1] [4.0.0+].
  * @param[out] out \ref SetSysConsoleSixAxisSensorAccelerationBias
  */
 Result setsysGetConsoleSixAxisSensorAccelerationBias(SetSysConsoleSixAxisSensorAccelerationBias *out);
 
 /**
  * @brief SetConsoleSixAxisSensorAccelerationBias
- * @note Only available on [4.0.0+].
+ * @note Only available on [S1] [4.0.0+].
  * @param[in] bias \ref SetSysConsoleSixAxisSensorAccelerationBias
  */
 Result setsysSetConsoleSixAxisSensorAccelerationBias(const SetSysConsoleSixAxisSensorAccelerationBias *bias);
 
 /**
  * @brief GetConsoleSixAxisSensorAngularVelocityBias
- * @note Only available on [4.0.0+].
+ * @note Only available on [S1] [4.0.0+].
  * @param[out] out \ref SetSysConsoleSixAxisSensorAngularVelocityBias
  */
 Result setsysGetConsoleSixAxisSensorAngularVelocityBias(SetSysConsoleSixAxisSensorAngularVelocityBias *out);
 
 /**
  * @brief SetConsoleSixAxisSensorAngularVelocityBias
- * @note Only available on [4.0.0+].
+ * @note Only available on [S1] [4.0.0+].
  * @param[in] bias \ref SetSysConsoleSixAxisSensorAngularVelocityBias
  */
 Result setsysSetConsoleSixAxisSensorAngularVelocityBias(const SetSysConsoleSixAxisSensorAngularVelocityBias *bias);
 
 /**
  * @brief GetConsoleSixAxisSensorAccelerationGain
- * @note Only available on [4.0.0+].
+ * @note Only available on [S1] [4.0.0+].
  * @param[out] out \ref SetSysConsoleSixAxisSensorAccelerationGain
  */
 Result setsysGetConsoleSixAxisSensorAccelerationGain(SetSysConsoleSixAxisSensorAccelerationGain *out);
 
 /**
  * @brief SetConsoleSixAxisSensorAccelerationGain
- * @note Only available on [4.0.0+].
+ * @note Only available on [S1] [4.0.0+].
  * @param[in] gain \ref SetSysConsoleSixAxisSensorAccelerationGain
  */
 Result setsysSetConsoleSixAxisSensorAccelerationGain(const SetSysConsoleSixAxisSensorAccelerationGain *gain);
 
 /**
  * @brief GetConsoleSixAxisSensorAngularVelocityGain
- * @note Only available on [4.0.0+].
+ * @note Only available on [S1] [4.0.0+].
  * @param[out] out \ref SetSysConsoleSixAxisSensorAngularVelocityGain
  */
 Result setsysGetConsoleSixAxisSensorAngularVelocityGain(SetSysConsoleSixAxisSensorAngularVelocityGain *out);
 
 /**
  * @brief SetConsoleSixAxisSensorAngularVelocityGain
- * @note Only available on [4.0.0+].
+ * @note Only available on [S1] [4.0.0+].
  * @param[in] gain \ref SetSysConsoleSixAxisSensorAngularVelocityGain
  */
 Result setsysSetConsoleSixAxisSensorAngularVelocityGain(const SetSysConsoleSixAxisSensorAngularVelocityGain *gain);
+#endif
 
 /**
  * @brief GetKeyboardLayout
@@ -1876,9 +1923,10 @@ Result setsysGetRequiresRunRepairTimeReviser(bool *out);
  */
 Result setsysSetRequiresRunRepairTimeReviser(bool flag);
 
+#ifndef __SWITCH2__
 /**
  * @brief SetBlePairingSettings
- * @note Only available on [5.0.0+].
+ * @note Only available on [S1] [5.0.0+].
  * @param[in] settings Input array of \ref SetSysBlePairingSettings.
  * @param[in] count Size of the settings array in entries.
  */
@@ -1886,7 +1934,7 @@ Result setsysSetBlePairingSettings(const SetSysBlePairingSettings *settings, s32
 
 /**
  * @brief GetBlePairingSettings
- * @note Only available on [5.0.0+].
+ * @note Only available on [S1] [5.0.0+].
  * @param[out] total_out Total output entries.
  * @param[out] settings Output array of \ref SetSysBlePairingSettings.
  * @param[in] count Size of the hosts array in entries.
@@ -1895,31 +1943,32 @@ Result setsysGetBlePairingSettings(s32 *total_out, SetSysBlePairingSettings *set
 
 /**
  * @brief GetConsoleSixAxisSensorAngularVelocityTimeBias
- * @note Only available on [5.0.0+].
+ * @note Only available on [S1] [5.0.0+].
  * @param[out] out \ref SetSysConsoleSixAxisSensorAngularVelocityTimeBias
  */
 Result setsysGetConsoleSixAxisSensorAngularVelocityTimeBias(SetSysConsoleSixAxisSensorAngularVelocityTimeBias *out);
 
 /**
  * @brief SetConsoleSixAxisSensorAngularVelocityTimeBias
- * @note Only available on [5.0.0+].
+ * @note Only available on [S1] [5.0.0+].
  * @param[in] bias \ref SetSysConsoleSixAxisSensorAngularVelocityTimeBias
  */
 Result setsysSetConsoleSixAxisSensorAngularVelocityTimeBias(const SetSysConsoleSixAxisSensorAngularVelocityTimeBias *bias);
 
 /**
  * @brief GetConsoleSixAxisSensorAngularAcceleration
- * @note Only available on [5.0.0+].
+ * @note Only available on [S1] [5.0.0+].
  * @param[out] out \ref SetSysConsoleSixAxisSensorAngularAcceleration
  */
 Result setsysGetConsoleSixAxisSensorAngularAcceleration(SetSysConsoleSixAxisSensorAngularAcceleration *out);
 
 /**
  * @brief SetConsoleSixAxisSensorAngularAcceleration
- * @note Only available on [5.0.0+].
+ * @note Only available on [S1] [5.0.0+].
  * @param[in] acceleration \ref SetSysConsoleSixAxisSensorAngularAcceleration
  */
 Result setsysSetConsoleSixAxisSensorAngularAcceleration(const SetSysConsoleSixAxisSensorAngularAcceleration *acceleration);
+#endif
 
 /**
  * @brief GetRebootlessSystemUpdateVersion
@@ -1956,9 +2005,10 @@ Result setsysGetUserSystemClockAutomaticCorrectionUpdatedTime(TimeSteadyClockTim
  */
 Result setsysSetUserSystemClockAutomaticCorrectionUpdatedTime(const TimeSteadyClockTimePoint *time_point);
 
+#ifndef __SWITCH2__
 /**
  * @brief GetAccountOnlineStorageSettings
- * @note Only available on [6.0.0+].
+ * @note Only available on [S1] [6.0.0+].
  * @param[out] total_out Total output entries.
  * @param[out] settings Output array of \ref SetSysAccountOnlineStorageSettings.
  * @param[in] count Size of the settings array in entries.
@@ -1967,7 +2017,7 @@ Result setsysGetAccountOnlineStorageSettings(s32 *total_out, SetSysAccountOnline
 
 /**
  * @brief SetAccountOnlineStorageSettings
- * @note Only available on [6.0.0+].
+ * @note Only available on [S1] [6.0.0+].
  * @param[in] settings Input array of \ref SetSysAccountOnlineStorageSettings.
  * @param[in] count Size of the settings array in entries.
  */
@@ -1975,45 +2025,46 @@ Result setsysSetAccountOnlineStorageSettings(const SetSysAccountOnlineStorageSet
 
 /**
  * @brief GetPctlReadyFlag
- * @note Only available on [6.0.0+].
+ * @note Only available on [S1] [6.0.0+].
  * @param[out] out Output flag.
  */
 Result setsysGetPctlReadyFlag(bool *out);
 
 /**
  * @brief SetPctlReadyFlag
- * @note Only available on [6.0.0+].
+ * @note Only available on [S1] [6.0.0+].
  * @param[in] flag Input flag.
  */
 Result setsysSetPctlReadyFlag(bool flag);
 
 /**
  * @brief GetAnalogStickUserCalibrationL
- * @note Only available on [8.1.1+].
+ * @note Only available on [S1] [8.1.1+].
  * @param[out] out \ref SetSysAnalogStickUserCalibration
  */
 Result setsysGetAnalogStickUserCalibrationL(SetSysAnalogStickUserCalibration *out);
 
 /**
  * @brief SetAnalogStickUserCalibrationL
- * @note Only available on [8.1.1+].
+ * @note Only available on [S1] [8.1.1+].
  * @param[in] calibration \ref SetSysAnalogStickUserCalibration
  */
 Result setsysSetAnalogStickUserCalibrationL(const SetSysAnalogStickUserCalibration *calibration);
 
 /**
  * @brief GetAnalogStickUserCalibrationR
- * @note Only available on [8.1.1+].
+ * @note Only available on [S1] [8.1.1+].
  * @param[out] out \ref SetSysAnalogStickUserCalibration
  */
 Result setsysGetAnalogStickUserCalibrationR(SetSysAnalogStickUserCalibration *out);
 
 /**
  * @brief SetAnalogStickUserCalibrationR
- * @note Only available on [8.1.1+].
+ * @note Only available on [S1] [8.1.1+].
  * @param[in] calibration \ref SetSysAnalogStickUserCalibration
  */
 Result setsysSetAnalogStickUserCalibrationR(const SetSysAnalogStickUserCalibration *calibration);
+#endif
 
 /**
  * @brief GetPtmBatteryVersion
@@ -2057,9 +2108,10 @@ Result setsysGetUsb30DeviceEnableFlag(bool *out);
  */
 Result setsysSetUsb30DeviceEnableFlag(bool flag);
 
+#ifndef __SWITCH2__
 /**
  * @brief GetThemeId
- * @note Only available on [7.0.0+].
+ * @note Only available on [S1] [7.0.0+].
  * @param[in] type Input theme id type.
  * @param[out] out \ref SetSysThemeId
  */
@@ -2067,11 +2119,12 @@ Result setsysGetThemeId(s32 type, SetSysThemeId *out);
 
 /**
  * @brief SetThemeId
- * @note Only available on [7.0.0+].
+ * @note Only available on [S2] [7.0.0+].
  * @param[in] type Input theme id type.
  * @param[in] theme_id \ref SetSysThemeId
  */
 Result setsysSetThemeId(s32 type, const SetSysThemeId *theme_id);
+#endif
 
 /**
  * @brief GetChineseTraditionalInputMethod
@@ -2108,33 +2161,35 @@ Result setsysSetPtmCycleCountReliability(SetSysPtmCycleCountReliability reliabil
  */
 Result setsysGetHomeMenuScheme(SetSysHomeMenuScheme *out);
 
+#ifndef __SWITCH2__
 /**
  * @brief GetThemeSettings
- * @note Only available on [7.0.0+].
+ * @note Only available on [S1] [7.0.0+].
  * @param[out] out \ref SetSysThemeSettings
  */
 Result setsysGetThemeSettings(SetSysThemeSettings *out);
 
 /**
  * @brief SetThemeSettings
- * @note Only available on [7.0.0+].
+ * @note Only available on [S1] [7.0.0+].
  * @param[in] settings \ref SetSysThemeSettings
  */
 Result setsysSetThemeSettings(const SetSysThemeSettings *settings);
 
 /**
  * @brief GetThemeKey
- * @note Only available on [7.0.0+].
+ * @note Only available on [S1] [7.0.0+].
  * @param[out] out \ref FsArchiveMacKey
  */
 Result setsysGetThemeKey(FsArchiveMacKey *out);
 
 /**
  * @brief SetThemeKey
- * @note Only available on [7.0.0+].
+ * @note Only available on [S1] [7.0.0+].
  * @param[in] key \ref FsArchiveMacKey
  */
 Result setsysSetThemeKey(const FsArchiveMacKey *key);
+#endif
 
 /**
  * @brief GetZoomFlag
@@ -2150,10 +2205,11 @@ Result setsysGetZoomFlag(bool *out);
  */
 Result setsysSetZoomFlag(bool flag);
 
+#ifndef __SWITCH2__
 /**
  * @brief Returns Terra platform type flag.
  * @note On [9.0.0+], this is a wrapper for \ref setsysGetPlatFormRegion() == 2.
- * @note Only available on [8.0.0+].
+ * @note Only available on [S1] [8.0.0+].
  * @param[out] out Output flag.
  */
 Result setsysGetT(bool *out);
@@ -2161,10 +2217,11 @@ Result setsysGetT(bool *out);
 /**
  * @brief Sets Terra platform type flag.
  * @note On [9.0.0+], this is a wrapper for \ref setsysSetPlatFormRegion(1 + (IsT & 1)).
- * @note Only available on [8.0.0+].
+ * @note Only available on [S1] [8.0.0+].
  * @param[in] flag Input flag.
  */
 Result setsysSetT(bool flag);
+#endif
 
 /**
  * @brief Gets the \ref SetSysPlatformRegion.
@@ -2196,23 +2253,24 @@ Result setsysGetHomeMenuSchemeModel(u32 *out);
  */
 Result setsysGetMemoryUsageRateFlag(bool *out);
 
+#ifndef __SWITCH2__
 /**
  * @brief Gets the \ref SetSysTouchScreenMode.
- * @note Only available on [9.0.0+].
+ * @note Only available on [S1] [9.0.0+].
  * @param[out] out \ref SetSysTouchScreenMode
  */
 Result setsysGetTouchScreenMode(SetSysTouchScreenMode *out);
 
 /**
  * @brief Sets the \ref SetSysTouchScreenMode.
- * @note Only available on [9.0.0+].
+ * @note Only available on [S1] [9.0.0+].
  * @param[in] mode \ref SetSysTouchScreenMode
  */
 Result setsysSetTouchScreenMode(SetSysTouchScreenMode mode);
 
 /**
  * @brief GetButtonConfigSettingsFull
- * @note Only available on [10.0.0+].
+ * @note Only available on [S1] [10.0.0+].
  * @param[out] total_out Total output entries.
  * @param[out] settings Output array of \ref SetSysButtonConfigSettings.
  * @param[in] count Size of the settings array in entries.
@@ -2221,7 +2279,7 @@ Result setsysGetButtonConfigSettingsFull(s32 *total_out, SetSysButtonConfigSetti
 
 /**
  * @brief SetButtonConfigSettingsFull
- * @note Only available on [10.0.0+].
+ * @note Only available on [S1] [10.0.0+].
  * @param[in] settings Input array of \ref SetSysButtonConfigSettings.
  * @param[in] count Size of the settings array in entries.
  */
@@ -2229,7 +2287,7 @@ Result setsysSetButtonConfigSettingsFull(const SetSysButtonConfigSettings *setti
 
 /**
  * @brief GetButtonConfigSettingsEmbedded
- * @note Only available on [10.0.0+].
+ * @note Only available on [S1] [10.0.0+].
  * @param[out] total_out Total output entries.
  * @param[out] settings Output array of \ref SetSysButtonConfigSettings.
  * @param[in] count Size of the settings array in entries.
@@ -2238,7 +2296,7 @@ Result setsysGetButtonConfigSettingsEmbedded(s32 *total_out, SetSysButtonConfigS
 
 /**
  * @brief SetButtonConfigSettingsEmbedded
- * @note Only available on [10.0.0+].
+ * @note Only available on [S1] [10.0.0+].
  * @param[in] settings Input array of \ref SetSysButtonConfigSettings.
  * @param[in] count Size of the settings array in entries.
  */
@@ -2246,7 +2304,7 @@ Result setsysSetButtonConfigSettingsEmbedded(const SetSysButtonConfigSettings *s
 
 /**
  * @brief GetButtonConfigSettingsLeft
- * @note Only available on [10.0.0+].
+ * @note Only available on [S1] [10.0.0+].
  * @param[out] total_out Total output entries.
  * @param[out] settings Output array of \ref SetSysButtonConfigSettings.
  * @param[in] count Size of the settings array in entries.
@@ -2255,7 +2313,7 @@ Result setsysGetButtonConfigSettingsLeft(s32 *total_out, SetSysButtonConfigSetti
 
 /**
  * @brief SetButtonConfigSettingsLeft
- * @note Only available on [10.0.0+].
+ * @note Only available on [S1] [10.0.0+].
  * @param[in] settings Input array of \ref SetSysButtonConfigSettings.
  * @param[in] count Size of the settings array in entries.
  */
@@ -2263,7 +2321,7 @@ Result setsysSetButtonConfigSettingsLeft(const SetSysButtonConfigSettings *setti
 
 /**
  * @brief GetButtonConfigSettingsRight
- * @note Only available on [10.0.0+].
+ * @note Only available on [S1] [10.0.0+].
  * @param[out] total_out Total output entries.
  * @param[out] settings Output array of \ref SetSysButtonConfigSettings.
  * @param[in] count Size of the settings array in entries.
@@ -2272,7 +2330,7 @@ Result setsysGetButtonConfigSettingsRight(s32 *total_out, SetSysButtonConfigSett
 
 /**
  * @brief SetButtonConfigSettingsRight
- * @note Only available on [10.0.0+].
+ * @note Only available on [S1] [10.0.0+].
  * @param[in] settings Input array of \ref SetSysButtonConfigSettings.
  * @param[in] count Size of the settings array in entries.
  */
@@ -2280,31 +2338,32 @@ Result setsysSetButtonConfigSettingsRight(const SetSysButtonConfigSettings *sett
 
 /**
  * @brief GetButtonConfigRegisteredSettingsEmbedded
- * @note Only available on [10.0.0+].
+ * @note Only available on [S1] [10.0.0+].
  * @param[out] settings \ref SetSysButtonConfigRegisteredSettings
  */
 Result setsysGetButtonConfigRegisteredSettingsEmbedded(SetSysButtonConfigRegisteredSettings *settings);
 
 /**
  * @brief SetButtonConfigRegisteredSettingsEmbedded
- * @note Only available on [10.0.0+].
+ * @note Only available on [S1] [10.0.0+].
  * @param[in] settings \ref SetSysButtonConfigRegisteredSettings
  */
 Result setsysSetButtonConfigRegisteredSettingsEmbedded(const SetSysButtonConfigRegisteredSettings *settings);
 
 /**
  * @brief GetButtonConfigRegisteredSettings
- * @note Only available on [10.0.0+].
+ * @note Only available on [S1] [10.0.0+].
  * @param[out] settings \ref SetSysButtonConfigRegisteredSettings
  */
 Result setsysGetButtonConfigRegisteredSettings(s32 *total_out, SetSysButtonConfigRegisteredSettings *settings, s32 count);
 
 /**
  * @brief SetButtonConfigRegisteredSettings
- * @note Only available on [10.0.0+].
+ * @note Only available on [S1] [10.0.0+].
  * @param[in] settings \ref SetSysButtonConfigRegisteredSettings
  */
 Result setsysSetButtonConfigRegisteredSettings(const SetSysButtonConfigRegisteredSettings *settings, s32 count);
+#endif
 
 /**
  * @brief GetFieldTestingFlag
@@ -2320,8 +2379,10 @@ Result setsysGetFieldTestingFlag(bool *out);
  */
 Result setsysSetFieldTestingFlag(bool flag);
 
+#ifndef __SWITCH2__
 /**
  * @brief GetNxControllerSettingsEx
+ * @note Only available on [S1] [13.0.0+].
  * @param[out] total_out Total output entries.
  * @param[out] settings Output array of \ref SetSysNxControllerSettings.
  * @param[in] count Size of the settings array in entries.
@@ -2330,10 +2391,12 @@ Result setsysGetNxControllerSettingsEx(s32 *total_out, SetSysNxControllerSetting
 
 /**
  * @brief SetNxControllerSettingsEx
+ * @note Only available on [S1] [13.0.0+].
  * @param[in] settings Input array of \ref SetSysNxControllerSettings.
  * @param[in] count Size of the settings array in entries.
  */
 Result setsysSetNxControllerSettingsEx(const SetSysNxControllerSettings *settings, s32 count);
+#endif
 
 /// Initialize setcal.
 Result setcalInitialize(void);
@@ -2344,11 +2407,14 @@ void setcalExit(void);
 /// Gets the Service object for the actual setcal service session.
 Service* setcalGetServiceSession(void);
 
+#ifndef __SWITCH2__
 /**
  * @brief Gets the \ref SetCalBdAddress.
+ * @note This was removed with [S2].
  * @param[out] out \ref SetCalBdAddress
  */
 Result setcalGetBdAddress(SetCalBdAddress *out);
+#endif
 
 /**
  * @brief Gets the \ref SetCalConfigurationId1.
@@ -2356,29 +2422,35 @@ Result setcalGetBdAddress(SetCalBdAddress *out);
  */
 Result setcalGetConfigurationId1(SetCalConfigurationId1 *out);
 
+#ifndef __SWITCH2__
 /**
  * @brief Gets the \ref SetCalAccelerometerOffset.
+ * @note This was removed with [S2].
  * @param[out] out \ref SetCalAccelerometerOffset
  */
 Result setcalGetAccelerometerOffset(SetCalAccelerometerOffset *out);
 
 /**
  * @brief Gets the \ref SetCalAccelerometerScale.
+ * @note This was removed with [S2].
  * @param[out] out \ref SetCalAccelerometerScale
  */
 Result setcalGetAccelerometerScale(SetCalAccelerometerScale *out);
 
 /**
  * @brief Gets the \ref SetCalGyroscopeOffset.
+ * @note This was removed with [S2].
  * @param[out] out \ref SetCalGyroscopeOffset
  */
 Result setcalGetGyroscopeOffset(SetCalGyroscopeOffset *out);
 
 /**
  * @brief Gets the \ref SetCalGyroscopeScale.
+ * @note This was removed with [S2].
  * @param[out] out \ref SetCalGyroscopeScale
  */
 Result setcalGetGyroscopeScale(SetCalGyroscopeScale *out);
+#endif
 
 /**
  * @brief Gets the \ref SetCalMacAddress.
@@ -2386,19 +2458,23 @@ Result setcalGetGyroscopeScale(SetCalGyroscopeScale *out);
  */
 Result setcalGetWirelessLanMacAddress(SetCalMacAddress *out);
 
+#ifndef __SWITCH2__
 /**
  * @brief GetWirelessLanCountryCodeCount
+ * @note This was removed with [S2].
  * @param[out] out_count Output count
  */
 Result setcalGetWirelessLanCountryCodeCount(s32 *out_count);
 
 /**
  * @brief GetWirelessLanCountryCodes
+ * @note This was removed with [S2].
  * @param[out] total_out Total output entries.
  * @param[out] codes Output array of \ref SetCalCountryCode.
  * @param[in] count Size of the versions array in entries.
  */
 Result setcalGetWirelessLanCountryCodes(s32 *total_out, SetCalCountryCode *codes, s32 count);
+#endif
 
 /**
  * @brief Gets the \ref SetCalSerialNumber.
@@ -2406,17 +2482,21 @@ Result setcalGetWirelessLanCountryCodes(s32 *total_out, SetCalCountryCode *codes
  */
 Result setcalGetSerialNumber(SetCalSerialNumber *out);
 
+#ifndef __SWITCH2__
 /**
  * @brief SetInitialSystemAppletProgramId
+ * @note This was removed with [S2].
  * @param[in] program_id input ProgramId.
  */
 Result setcalSetInitialSystemAppletProgramId(u64 program_id);
 
 /**
  * @brief SetOverlayDispProgramId
+ * @note This was removed with [S2].
  * @param[in] program_id input ProgramId.
  */
 Result setcalSetOverlayDispProgramId(u64 program_id);
+#endif
 
 /**
  * @brief Gets the \ref SetBatteryLot.
@@ -2424,206 +2504,217 @@ Result setcalSetOverlayDispProgramId(u64 program_id);
  */
 Result setcalGetBatteryLot(SetBatteryLot *out);
 
+#ifndef __SWITCH2__
 /**
  * @brief Gets the \ref SetCalEccB233DeviceCertificate.
+ * @note This was removed with [S2].
  * @param[out] out \ref SetCalEccB233DeviceCertificate
  */
 Result setcalGetEciDeviceCertificate(SetCalEccB233DeviceCertificate *out);
 
 /**
  * @brief Gets the \ref SetCalRsa2048DeviceCertificate.
+ * @note This was removed with [S2].
  * @param[out] out \ref SetCalRsa2048DeviceCertificate
  */
 Result setcalGetEticketDeviceCertificate(SetCalRsa2048DeviceCertificate *out);
 
 /**
  * @brief Gets the \ref SetCalSslKey.
+ * @note This was removed with [S2].
  * @param[out] out \ref SetCalSslKey
  */
 Result setcalGetSslKey(SetCalSslKey *out);
 
 /**
  * @brief Gets the \ref SetCalSslCertificate.
+ * @note This was removed with [S2].
  * @param[out] out \ref SetCalSslCertificate
  */
 Result setcalGetSslCertificate(SetCalSslCertificate *out);
 
 /**
  * @brief Gets the \ref SetCalGameCardKey.
+ * @note This was removed with [S2].
  * @param[out] out \ref SetCalGameCardKey
  */
 Result setcalGetGameCardKey(SetCalGameCardKey *out);
 
 /**
  * @brief Gets the \ref SetCalGameCardCertificate.
+ * @note This was removed with [S2].
  * @param[out] out \ref SetCalGameCardCertificate
  */
 Result setcalGetGameCardCertificate(SetCalGameCardCertificate *out);
 
 /**
  * @brief Gets the \ref SetCalEccB233DeviceKey.
+ * @note This was removed with [S2].
  * @param[out] out \ref SetCalEccB233DeviceKey
  */
 Result setcalGetEciDeviceKey(SetCalEccB233DeviceKey *out);
 
 /**
  * @brief Gets the \ref SetCalRsa2048DeviceKey.
+ * @note This was removed with [S2].
  * @param[out] out \ref SetCalRsa2048DeviceKey
  */
 Result setcalGetEticketDeviceKey(SetCalRsa2048DeviceKey *out);
 
 /**
  * @brief Gets the \ref SetCalSpeakerParameter.
+ * @note This was removed with [S2].
  * @param[out] out \ref SetCalSpeakerParameter
  */
 Result setcalGetSpeakerParameter(SetCalSpeakerParameter *out);
 
 /**
  * @brief GetLcdVendorId
- * @note Only available on [4.0.0+].
+ * @note Only available on [S1] [4.0.0+].
  * @param[out] out_vendor_id Output LcdVendorId.
  */
 Result setcalGetLcdVendorId(u32 *out_vendor_id);
 
 /**
  * @brief Gets the \ref SetCalRsa2048DeviceCertificate.
- * @note Only available on [5.0.0+].
+ * @note Only available on [S1] [5.0.0+].
  * @param[out] out \ref SetCalRsa2048DeviceCertificate
  */
 Result setcalGetEciDeviceCertificate2(SetCalRsa2048DeviceCertificate *out);
 
 /**
  * @brief Gets the \ref SetCalRsa2048DeviceKey.
- * @note Only available on [5.0.0+].
+ * @note Only available on [S1] [5.0.0+].
  * @param[out] out \ref SetCalRsa2048DeviceKey
  */
 Result setcalGetEciDeviceKey2(SetCalRsa2048DeviceKey *out);
 
 /**
  * @brief Gets the \ref SetCalAmiiboKey.
- * @note Only available on [5.0.0+].
+ * @note Only available on [S1] [5.0.0+].
  * @param[out] out \ref SetCalAmiiboKey
  */
 Result setcalGetAmiiboKey(SetCalAmiiboKey *out);
 
 /**
  * @brief Gets the \ref SetCalAmiiboEcqvCertificate.
- * @note Only available on [5.0.0+].
+ * @note Only available on [S1] [5.0.0+].
  * @param[out] out \ref SetCalAmiiboEcqvCertificate
  */
 Result setcalGetAmiiboEcqvCertificate(SetCalAmiiboEcqvCertificate *out);
 
 /**
  * @brief Gets the \ref SetCalAmiiboEcdsaCertificate.
- * @note Only available on [5.0.0+].
+ * @note Only available on [S1] [5.0.0+].
  * @param[out] out \ref SetCalAmiiboEcdsaCertificate
  */
 Result setcalGetAmiiboEcdsaCertificate(SetCalAmiiboEcdsaCertificate *out);
 
 /**
  * @brief Gets the \ref SetCalAmiiboEcqvBlsKey.
- * @note Only available on [5.0.0+].
+ * @note Only available on [S1] [5.0.0+].
  * @param[out] out \ref SetCalAmiiboEcqvBlsKey
  */
 Result setcalGetAmiiboEcqvBlsKey(SetCalAmiiboEcqvBlsKey *out);
 
 /**
  * @brief Gets the \ref SetCalAmiiboEcqvBlsCertificate.
- * @note Only available on [5.0.0+].
+ * @note Only available on [S1] [5.0.0+].
  * @param[out] out \ref SetCalAmiiboEcqvBlsCertificate
  */
 Result setcalGetAmiiboEcqvBlsCertificate(SetCalAmiiboEcqvBlsCertificate *out);
 
 /**
  * @brief Gets the \ref SetCalAmiiboEcqvBlsRootCertificate.
- * @note Only available on [5.0.0+].
+ * @note Only available on [S1] [5.0.0+].
  * @param[out] out \ref SetCalAmiiboEcqvBlsRootCertificate
  */
 Result setcalGetAmiiboEcqvBlsRootCertificate(SetCalAmiiboEcqvBlsRootCertificate *out);
 
 /**
  * @brief GetUsbTypeCPowerSourceCircuitVersion
- * @note Only available on [5.0.0+].
+ * @note Only available on [S1] [5.0.0+].
  * @param[out] out_version Output UsbTypeCPowerSourceCircuitVersion.
  */
 Result setcalGetUsbTypeCPowerSourceCircuitVersion(u8 *out_version);
 
 /**
  * @brief GetAnalogStickModuleTypeL
- * @note Only available on [8.1.1+].
+ * @note Only available on [S1] [8.1.1+].
  * @param[out] out_version Output AnalogStickModuleType.
  */
 Result setcalGetAnalogStickModuleTypeL(u8 *out_type);
 
 /**
  * @brief Gets the \ref SetCalAnalogStickModelParameter.
- * @note Only available on [8.1.1+].
+ * @note Only available on [S1] [8.1.1+].
  * @param[out] out \ref SetCalAnalogStickModelParameter
  */
 Result setcalGetAnalogStickModelParameterL(SetCalAnalogStickModelParameter *out);
 
 /**
  * @brief Gets the \ref SetCalAnalogStickFactoryCalibration.
- * @note Only available on [8.1.1+].
+ * @note Only available on [S1] [8.1.1+].
  * @param[out] out \ref SetCalAnalogStickFactoryCalibration
  */
 Result setcalGetAnalogStickFactoryCalibrationL(SetCalAnalogStickFactoryCalibration *out);
 
 /**
  * @brief GetAnalogStickModuleTypeR
- * @note Only available on [8.1.1+].
+ * @note Only available on [S1] [8.1.1+].
  * @param[out] out_version Output AnalogStickModuleType.
  */
 Result setcalGetAnalogStickModuleTypeR(u8 *out_type);
 
 /**
  * @brief Gets the \ref SetCalAnalogStickModelParameter.
- * @note Only available on [8.1.1+].
+ * @note Only available on [S1] [8.1.1+].
  * @param[out] out \ref SetCalAnalogStickModelParameter
  */
 Result setcalGetAnalogStickModelParameterR(SetCalAnalogStickModelParameter *out);
 
 /**
  * @brief Gets the \ref SetCalAnalogStickFactoryCalibration.
- * @note Only available on [8.1.1+].
+ * @note Only available on [S1] [8.1.1+].
  * @param[out] out \ref SetCalAnalogStickFactoryCalibration
  */
 Result setcalGetAnalogStickFactoryCalibrationR(SetCalAnalogStickFactoryCalibration *out);
 
 /**
  * @brief GetConsoleSixAxisSensorModuleType
- * @note Only available on [8.1.1+].
+ * @note Only available on [S1] [8.1.1+].
  * @param[out] out_version Output ConsoleSixAxisSensorModuleType.
  */
 Result setcalGetConsoleSixAxisSensorModuleType(u8 *out_type);
 
 /**
  * @brief Gets the \ref SetCalConsoleSixAxisSensorHorizontalOffset.
- * @note Only available on [8.1.1+].
+ * @note Only available on [S1] [8.1.1+].
  * @param[out] out \ref SetCalConsoleSixAxisSensorHorizontalOffset
  */
 Result setcalGetConsoleSixAxisSensorHorizontalOffset(SetCalConsoleSixAxisSensorHorizontalOffset *out);
 
 /**
  * @brief GetBatteryVersion
- * @note Only available on [6.0.0+].
+ * @note Only available on [S1] [6.0.0+].
  * @param[out] out_version Output BatteryVersion.
  */
 Result setcalGetBatteryVersion(u8 *out_version);
 
 /**
  * @brief GetDeviceId
- * @note Only available on [10.0.0+].
+ * @note Only available on [S1] [10.0.0+].
  * @param[out] out_type Output DeviceId.
  */
 Result setcalGetDeviceId(u64 *out_device_id);
 
 /**
  * @brief GetConsoleSixAxisSensorMountType
- * @note Only available on [10.0.0+].
+ * @note Only available on [S1] [10.0.0+].
  * @param[out] out_type Output ConsoleSixAxisSensorMountType.
  */
 Result setcalGetConsoleSixAxisSensorMountType(u8 *out_type);
+#endif
 
 /// Initialize setfd.
 /// [4.0.0+] Only exposed if in development mode.

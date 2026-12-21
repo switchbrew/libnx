@@ -276,16 +276,25 @@ static Result _setsysGetFirmwareVersionImpl(SetSysFirmwareVersion *out, u32 cmd_
 
 Result setsysGetFirmwareVersion(SetSysFirmwareVersion *out) {
     /* GetFirmwareVersion2 does exactly what GetFirmwareVersion does, except it doesn't zero the revision field. */
-    if (hosversionAtLeast(3,0,0)) {
+    if (hosversionAtLeast(3,0,0)
+    #ifdef __SWITCH2__ // Make sure GetFirmwareVersion2 is always used on S2, since GetFirmwareVersion was removed. This is only an issue if hosversion wasn't initialized yet.
+    || 1
+    #endif
+    ) {
         return _setsysGetFirmwareVersionImpl(out, 4);
     } else {
         return _setsysGetFirmwareVersionImpl(out, 3);
     }
 }
 
+#ifndef __SWITCH2__
 Result setsysGetFirmwareVersionDigest(SetSysFirmwareVersionDigest *out) {
+    if (!hosversionBetween(5,23))
+        return MAKERESULT(Module_Libnx, LibnxError_IncompatSysVer);
+
     return serviceDispatchOut(&g_setsysSrv, 5, *out);
 }
+#endif
 
 Result setsysGetLockScreenFlag(bool *out) {
     return _setCmdNoInOutBool(&g_setsysSrv, out, 7);
@@ -303,6 +312,7 @@ Result setsysSetBacklightSettings(const SetSysBacklightSettings *settings) {
     return serviceDispatchIn(&g_setsysSrv, 10, *settings);
 }
 
+#ifndef __SWITCH2__
 Result setsysSetBluetoothDevicesSettings(const SetSysBluetoothDevicesSettings *settings, s32 count) {
     return serviceDispatch(&g_setsysSrv, 11,
         .buffer_attrs = { SfBufferAttr_HipcMapAlias | SfBufferAttr_In },
@@ -316,6 +326,7 @@ Result setsysGetBluetoothDevicesSettings(s32 *total_out, SetSysBluetoothDevicesS
         .buffers = { { settings, count*sizeof(SetSysBluetoothDevicesSettings) } },
     );
 }
+#endif
 
 Result setsysGetExternalSteadyClockSourceId(Uuid *out) {
     return _setCmdNoInOutUuid(&g_setsysSrv, out, 13);
@@ -379,6 +390,7 @@ Result setsysSetColorSetId(ColorSetId id) {
     return _setCmdInU32NoOut(&g_setsysSrv, id, 24);
 }
 
+#ifndef __SWITCH2__
 Result setsysGetConsoleInformationUploadFlag(bool *out) {
     return _setCmdNoInOutBool(&g_setsysSrv, out, 25);
 }
@@ -394,6 +406,7 @@ Result setsysGetAutomaticApplicationDownloadFlag(bool *out) {
 Result setsysSetAutomaticApplicationDownloadFlag(bool flag) {
     return _setCmdInBoolNoOut(&g_setsysSrv, flag, 28);
 }
+#endif
 
 Result setsysGetNotificationSettings(SetSysNotificationSettings *out) {
     return serviceDispatchOut(&g_setsysSrv, 29, *out);
@@ -523,6 +536,7 @@ Result setsysSetQuestFlag(bool flag) {
     return _setCmdInBoolNoOut(&g_setsysSrv, flag, 48);
 }
 
+#ifndef __SWITCH2__
 Result setsysGetDataDeletionSettings(SetSysDataDeletionSettings *out) {
     return serviceDispatchOut(&g_setsysSrv, 49, *out);
 }
@@ -538,6 +552,7 @@ Result setsysGetInitialSystemAppletProgramId(u64 *out) {
 Result setsysGetOverlayDispProgramId(u64 *out) {
     return _setCmdNoInOut64(&g_setsysSrv, out, 52);
 }
+#endif
 
 Result setsysGetDeviceTimeZoneLocationName(TimeLocationName *out) {
     return serviceDispatchOut(&g_setsysSrv, 53, *out);
@@ -547,6 +562,7 @@ Result setsysSetDeviceTimeZoneLocationName(const TimeLocationName *name) {
     return serviceDispatchIn(&g_setsysSrv, 54, *name);
 }
 
+#ifndef __SWITCH2__
 Result setsysGetWirelessCertificationFileSize(u64 *out_size) {
     return _setCmdNoInOut64(&g_setsysSrv, out_size, 55);
 }
@@ -557,6 +573,7 @@ Result setsysGetWirelessCertificationFile(void* buffer, size_t size, u64 *out_si
         .buffers = { { buffer, size } },
     );
 }
+#endif
 
 Result setsysSetRegionCode(SetRegion region) {
     return _setCmdInU32NoOut(&g_setsysSrv, region, 57);
@@ -593,6 +610,7 @@ Result setsysSetPrimaryAlbumStorage(SetSysPrimaryAlbumStorage storage) {
     return _setCmdInU32NoOut(&g_setsysSrv, storage, 64);
 }
 
+#ifndef __SWITCH2__
 Result setsysGetUsb30EnableFlag(bool *out) {
     return _setCmdNoInOutBool(&g_setsysSrv, out, 65);
 }
@@ -600,6 +618,7 @@ Result setsysGetUsb30EnableFlag(bool *out) {
 Result setsysSetUsb30EnableFlag(bool flag) {
     return _setCmdInBoolNoOut(&g_setsysSrv, flag, 66);
 }
+#endif
 
 Result setsysGetBatteryLot(SetBatteryLot *out) {
     return serviceDispatchOut(&g_setsysSrv, 67, *out);
@@ -633,6 +652,7 @@ Result setsysSetWirelessLanEnableFlag(bool flag) {
     return _setCmdInBoolNoOut(&g_setsysSrv, flag, 74);
 }
 
+#ifndef __SWITCH2__
 Result setsysGetInitialLaunchSettings(SetSysInitialLaunchSettings *out) {
     return serviceDispatchOut(&g_setsysSrv, 75, *out);
 }
@@ -640,6 +660,7 @@ Result setsysGetInitialLaunchSettings(SetSysInitialLaunchSettings *out) {
 Result setsysSetInitialLaunchSettings(const SetSysInitialLaunchSettings *settings) {
     return serviceDispatchIn(&g_setsysSrv, 76, *settings);
 }
+#endif
 
 Result setsysGetDeviceNickname(SetSysDeviceNickName *nickname) {
     return _setCmdOutBufAliasFixed(&g_setsysSrv, nickname, sizeof(*nickname), 77);
@@ -659,6 +680,7 @@ Result setsysGetProductModel(SetSysProductModel *model) {
     return rc;
 }
 
+#ifndef __SWITCH2__
 Result setsysGetLdnChannel(s32 *out) {
     return _setCmdNoInOutU32(&g_setsysSrv, (u32*)out, 80);
 }
@@ -666,6 +688,7 @@ Result setsysGetLdnChannel(s32 *out) {
 Result setsysSetLdnChannel(s32 channel) {
     return _setCmdInU32NoOut(&g_setsysSrv, (u32)channel, 81);
 }
+#endif
 
 Result setsysAcquireTelemetryDirtyFlagEventHandle(Event *out_event) {
     return _setCmdGetEvent(&g_setsysSrv, out_event, false, 82);
@@ -749,6 +772,7 @@ Result setsysSetAutoUpdateEnableFlag(bool flag) {
     return _setCmdInBoolNoOut(&g_setsysSrv, flag, 96);
 }
 
+#ifndef __SWITCH2__
 Result setsysGetNxControllerSettings(s32 *total_out, SetSysNxControllerLegacySettings *settings, s32 count) {
     if (hosversionBefore(2,0,0))
         return MAKERESULT(Module_Libnx, LibnxError_IncompatSysVer);
@@ -768,6 +792,7 @@ Result setsysSetNxControllerSettings(const SetSysNxControllerLegacySettings *set
         .buffers = { { settings, count*sizeof(SetSysNxControllerLegacySettings) } },
     );
 }
+#endif
 
 Result setsysGetBatteryPercentageFlag(bool *out) {
     if (hosversionBefore(2,0,0))
@@ -783,6 +808,7 @@ Result setsysSetBatteryPercentageFlag(bool flag) {
     return _setCmdInBoolNoOut(&g_setsysSrv, flag, 100);
 }
 
+#ifndef __SWITCH2__
 Result setsysGetExternalRtcResetFlag(bool *out) {
     if (hosversionBefore(2,0,0))
         return MAKERESULT(Module_Libnx, LibnxError_IncompatSysVer);
@@ -796,6 +822,7 @@ Result setsysSetExternalRtcResetFlag(bool flag) {
 
     return _setCmdInBoolNoOut(&g_setsysSrv, flag, 102);
 }
+#endif
 
 Result setsysGetUsbFullKeyEnableFlag(bool *out) {
     if (hosversionBefore(3,0,0))
@@ -853,6 +880,7 @@ Result setsysSetHeadphoneVolumeWarningCount(u32 count) {
     return _setCmdInU32NoOut(&g_setsysSrv, count, 110);
 }
 
+#ifndef __SWITCH2__
 Result setsysGetBluetoothAfhEnableFlag(bool *out) {
     if (hosversionBefore(3,0,0))
         return MAKERESULT(Module_Libnx, LibnxError_IncompatSysVer);
@@ -880,6 +908,7 @@ Result setsysSetBluetoothBoostEnableFlag(bool flag) {
 
     return _setCmdInBoolNoOut(&g_setsysSrv, flag, 114);
 }
+#endif
 
 Result setsysGetInRepairProcessEnableFlag(bool *out) {
     if (hosversionBefore(3,0,0))
@@ -895,6 +924,7 @@ Result setsysSetInRepairProcessEnableFlag(bool flag) {
     return _setCmdInBoolNoOut(&g_setsysSrv, flag, 116);
 }
 
+#ifndef __SWITCH2__
 Result setsysGetHeadphoneVolumeUpdateFlag(bool *out) {
     if (hosversionBefore(3,0,0))
         return MAKERESULT(Module_Libnx, LibnxError_IncompatSysVer);
@@ -908,6 +938,7 @@ Result setsysSetHeadphoneVolumeUpdateFlag(bool flag) {
 
     return _setCmdInBoolNoOut(&g_setsysSrv, flag, 118);
 }
+#endif
 
 Result setsysNeedsToUpdateHeadphoneVolume(u8 *a0, u8 *a1, u8 *a2, bool flag) {
     if (!hosversionBetween(3,15))
@@ -988,6 +1019,7 @@ Result setsysSetAppletLaunchFlags(u32 flags) {
     return _setCmdInU32NoOut(&g_setsysSrv, flags, 127);
 }
 
+#ifndef __SWITCH2__
 Result setsysGetConsoleSixAxisSensorAccelerationBias(SetSysConsoleSixAxisSensorAccelerationBias *out) {
     if (hosversionBefore(4,0,0))
         return MAKERESULT(Module_Libnx, LibnxError_IncompatSysVer);
@@ -1043,6 +1075,7 @@ Result setsysSetConsoleSixAxisSensorAngularVelocityGain(const SetSysConsoleSixAx
 
     return serviceDispatchIn(&g_setsysSrv, 135, *gain);
 }
+#endif
 
 Result setsysGetKeyboardLayout(SetKeyboardLayout *out) {
     if (hosversionBefore(4,0,0))
@@ -1099,6 +1132,7 @@ Result setsysSetRequiresRunRepairTimeReviser(bool flag) {
     return _setCmdInBoolNoOut(&g_setsysSrv, flag, 142);
 }
 
+#ifndef __SWITCH2__
 Result setsysSetBlePairingSettings(const SetSysBlePairingSettings *settings, s32 count) {
     if (hosversionBefore(5,0,0))
         return MAKERESULT(Module_Libnx, LibnxError_IncompatSysVer);
@@ -1146,6 +1180,7 @@ Result setsysSetConsoleSixAxisSensorAngularAcceleration(const SetSysConsoleSixAx
 
     return serviceDispatchIn(&g_setsysSrv, 148, *acceleration);
 }
+#endif
 
 Result setsysGetRebootlessSystemUpdateVersion(SetSysRebootlessSystemUpdateVersion *out) {
     if (hosversionBefore(5,0,0))
@@ -1182,6 +1217,7 @@ Result setsysSetUserSystemClockAutomaticCorrectionUpdatedTime(const TimeSteadyCl
     return serviceDispatchIn(&g_setsysSrv, 153, *time_point);
 }
 
+#ifndef __SWITCH2__
 Result setsysGetAccountOnlineStorageSettings(s32 *total_out, SetSysAccountOnlineStorageSettings *settings, s32 count) {
     if (hosversionBefore(6,0,0))
         return MAKERESULT(Module_Libnx, LibnxError_IncompatSysVer);
@@ -1243,6 +1279,7 @@ Result setsysSetAnalogStickUserCalibrationR(const SetSysAnalogStickUserCalibrati
 
     return serviceDispatchIn(&g_setsysSrv, 161, *calibration);
 }
+#endif
 
 Result setsysGetPtmBatteryVersion(u8 *out) {
     if (hosversionBefore(6,0,0))
@@ -1286,6 +1323,7 @@ Result setsysSetUsb30DeviceEnableFlag(bool flag) {
     return _setCmdInBoolNoOut(&g_setsysSrv, flag, 167);
 }
 
+#ifndef __SWITCH2__
 Result setsysGetThemeId(s32 type, SetSysThemeId *out) {
     if (hosversionBefore(7,0,0))
         return MAKERESULT(Module_Libnx, LibnxError_IncompatSysVer);
@@ -1304,6 +1342,7 @@ Result setsysSetThemeId(s32 type, const SetSysThemeId *theme_id) {
 
     return serviceDispatchIn(&g_setsysSrv, 169, in);
 }
+#endif
 
 Result setsysGetChineseTraditionalInputMethod(SetChineseTraditionalInputMethod *out) {
     if (hosversionBefore(7,0,0))
@@ -1346,6 +1385,7 @@ Result setsysGetHomeMenuScheme(SetSysHomeMenuScheme *out) {
     return serviceDispatchOut(&g_setsysSrv, 174, *out);
 }
 
+#ifndef __SWITCH2__
 Result setsysGetThemeSettings(SetSysThemeSettings *out) {
     if (hosversionBefore(7,0,0))
         return MAKERESULT(Module_Libnx, LibnxError_IncompatSysVer);
@@ -1373,6 +1413,7 @@ Result setsysSetThemeKey(const FsArchiveMacKey *key) {
 
     return serviceDispatchIn(&g_setsysSrv, 178, *key);
 }
+#endif
 
 Result setsysGetZoomFlag(bool *out) {
     if (hosversionBefore(8,0,0))
@@ -1388,6 +1429,7 @@ Result setsysSetZoomFlag(bool flag) {
     return _setCmdInBoolNoOut(&g_setsysSrv, flag, 180);
 }
 
+#ifndef __SWITCH2__
 Result setsysGetT(bool *out) {
     if (hosversionBefore(8,0,0))
         return MAKERESULT(Module_Libnx, LibnxError_IncompatSysVer);
@@ -1401,6 +1443,7 @@ Result setsysSetT(bool flag) {
 
     return _setCmdInBoolNoOut(&g_setsysSrv, flag, 182);
 }
+#endif
 
 Result setsysGetPlatformRegion(SetSysPlatformRegion *out) {
     if (hosversionBefore(9,0,0))
@@ -1433,6 +1476,7 @@ Result setsysGetMemoryUsageRateFlag(bool *out) {
     return _setCmdNoInOutBool(&g_setsysSrv, out, 186);
 }
 
+#ifndef __SWITCH2__
 Result setsysGetTouchScreenMode(SetSysTouchScreenMode *out) {
     if (hosversionBefore(9,0,0))
         return MAKERESULT(Module_Libnx, LibnxError_IncompatSysVer);
@@ -1566,6 +1610,7 @@ Result setsysSetButtonConfigRegisteredSettings(const SetSysButtonConfigRegistere
         .buffers = { { settings, count*sizeof(SetSysButtonConfigRegisteredSettings) } },
     );
 }
+#endif
 
 Result setsysGetFieldTestingFlag(bool *out) {
     if (hosversionBefore(10,1,0))
@@ -1581,6 +1626,7 @@ Result setsysSetFieldTestingFlag(bool flag) {
     return _setCmdInBoolNoOut(&g_setsysSrv, flag, 202);
 }
 
+#ifndef __SWITCH2__
 Result setsysGetNxControllerSettingsEx(s32 *total_out, SetSysNxControllerSettings *settings, s32 count) {
     if (hosversionBefore(13,0,0))
         return MAKERESULT(Module_Libnx, LibnxError_IncompatSysVer);
@@ -1600,15 +1646,19 @@ Result setsysSetNxControllerSettingsEx(const SetSysNxControllerSettings *setting
         .buffers = { { settings, count*sizeof(SetSysNxControllerSettings) } },
     );
 }
+#endif
 
+#ifndef __SWITCH2__
 Result setcalGetBdAddress(SetCalBdAddress *out) {
     return serviceDispatchOut(&g_setcalSrv, 0, *out);
 }
+#endif
 
 Result setcalGetConfigurationId1(SetCalConfigurationId1 *out) {
     return serviceDispatchOut(&g_setcalSrv, 1, *out);
 }
 
+#ifndef __SWITCH2__
 Result setcalGetAccelerometerOffset(SetCalAccelerometerOffset *out) {
     return serviceDispatchOut(&g_setcalSrv, 2, *out);
 }
@@ -1624,11 +1674,13 @@ Result setcalGetGyroscopeOffset(SetCalGyroscopeOffset *out) {
 Result setcalGetGyroscopeScale(SetCalGyroscopeScale *out) {
     return serviceDispatchOut(&g_setcalSrv, 5, *out);
 }
+#endif
 
 Result setcalGetWirelessLanMacAddress(SetCalMacAddress *out) {
     return serviceDispatchOut(&g_setcalSrv, 6, *out);
 }
 
+#ifndef __SWITCH2__
 Result setcalGetWirelessLanCountryCodeCount(s32 *out_count) {
     return _setCmdNoInOutU32(&g_setcalSrv, (u32*)out_count, 7);
 }
@@ -1639,11 +1691,13 @@ Result setcalGetWirelessLanCountryCodes(s32 *total_out, SetCalCountryCode *codes
         .buffers = { { codes, count*sizeof(SetCalCountryCode) } },
     );
 }
+#endif
 
 Result setcalGetSerialNumber(SetCalSerialNumber *out) {
     return serviceDispatchOut(&g_setcalSrv, 9, *out);
 }
 
+#ifndef __SWITCH2__
 Result setcalSetInitialSystemAppletProgramId(u64 program_id) {
     return _setCmdInU64NoOut(&g_setcalSrv, program_id, 10);
 }
@@ -1651,11 +1705,13 @@ Result setcalSetInitialSystemAppletProgramId(u64 program_id) {
 Result setcalSetOverlayDispProgramId(u64 program_id) {
     return _setCmdInU64NoOut(&g_setcalSrv, program_id, 11);
 }
+#endif
 
 Result setcalGetBatteryLot(SetBatteryLot *out) {
     return serviceDispatchOut(&g_setcalSrv, 12, *out);
 }
 
+#ifndef __SWITCH2__
 Result setcalGetEciDeviceCertificate(SetCalEccB233DeviceCertificate *out) {
     return _setCmdOutBufAliasFixed(&g_setcalSrv, out, sizeof(*out), 14);
 }
@@ -1838,6 +1894,7 @@ Result setcalGetConsoleSixAxisSensorMountType(u8 *out_type) {
 
     return _setCmdNoInOutU8(&g_setcalSrv, out_type, 43);
 }
+#endif
 
 Result setfdSetSettingsItemValue(const char *name, const char *item_key, const void *value_in, s64 value_in_size) {
     char send_name[SET_MAX_NAME_SIZE];
