@@ -32,6 +32,17 @@ typedef struct {
     void* address;                              ///< Address of the actual font.
 } PlFontData;
 
+#ifdef __SWITCH2__
+/// BuiltInFontData
+typedef struct {
+    u8 type;                                    ///< \ref PlSharedFontType
+    u8 flag;                                    ///< bool flag
+    u8 pad[2];                                  ///< Padding
+    u32 offset;                                 ///< Offset
+    u32 size;                                   ///< Size
+} PlBuiltInFontData;
+#endif
+
 /// Initialize pl.
 Result plInitialize(PlServiceType service_type);
 
