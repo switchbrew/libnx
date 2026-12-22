@@ -53,18 +53,28 @@ Result _audrenInitialize(const AudioRendererConfig* config) {
 
     // Choose revision (i.e. if splitters are used then at least revision 2 must be used)
     u32 hosver = hosversionGet();
+    u32 rev=0;
     /*if (hosver >= MAKEHOSVERSION(6,1,0))
-        g_audrenRevision = AUDREN_REVISION_6;
+        rev = AUDREN_REV_6;
     else if (hosver >= MAKEHOSVERSION(6,0,0))
-        g_audrenRevision = AUDREN_REVISION_5;
+        rev = AUDREN_REV_5;
     else*/ if (hosver >= MAKEHOSVERSION(4,0,0))
-        g_audrenRevision = AUDREN_REVISION_4;
+        rev = AUDREN_REV_4;
     else if (hosver >= MAKEHOSVERSION(3,0,0))
-        g_audrenRevision = AUDREN_REVISION_3;
+        rev = AUDREN_REV_3;
     else if (hosver >= MAKEHOSVERSION(2,0,0))
-        g_audrenRevision = AUDREN_REVISION_2;
+        rev = AUDREN_REV_2;
     else
-        g_audrenRevision = AUDREN_REVISION_1;
+        rev = AUDREN_REV_1;
+
+    u32 platform=0;
+    #ifndef __SWITCH2__
+    platform = AUDREN_REVISION_PLATFORM_NX;
+    #else
+    platform = AUDREN_REVISION_PLATFORM_OUNCE;
+    #endif
+
+    g_audrenRevision = AUDREN_MAKE_REVISION(platform, rev);
 
     // Prepare parameter structure
     AudioRendererParameter param = {0};
