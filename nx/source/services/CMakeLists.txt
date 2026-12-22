@@ -99,6 +99,6 @@ if (NINTENDO_SWITCH STREQUAL 1)
     )
 elseif (NINTENDO_SWITCH STREQUAL 2)
     target_sources(${PROJECT_NAME} PRIVATE
-        # ...
+        audu.c
     )
 endif()

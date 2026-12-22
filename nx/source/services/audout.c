@@ -2,6 +2,7 @@
 #include "service_guard.h"
 #include "kernel/event.h"
 #include "services/audout.h"
+#include "services/audu.h"
 #include "services/applet.h"
 #include "runtime/hosversion.h"
 
@@ -28,8 +29,11 @@ NX_GENERATE_SERVICE_GUARD(audouta);
 NX_GENERATE_SERVICE_GUARD(audoutd);
 
 Result _audoutInitialize(void) {
-    Result rc = 0;
-    rc = smGetService(&g_audoutSrv, "audout:u");
+    Result rc = MAKERESULT(Module_Libnx, LibnxError_NotInitialized);
+    #ifdef __SWITCH2__
+    rc = auduGetAudioOutManager(&g_audoutSrv);
+    #endif
+    if (R_FAILED(rc)) rc = smGetService(&g_audoutSrv, "audout:u");
 
     // Setup the default device
     if (R_SUCCEEDED(rc)) {

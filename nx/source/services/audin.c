@@ -2,6 +2,7 @@
 #include "service_guard.h"
 #include "kernel/event.h"
 #include "services/audin.h"
+#include "services/audu.h"
 #include "runtime/hosversion.h"
 
 #define DEVICE_NAME_LENGTH 0x100
@@ -23,8 +24,11 @@ static Result _audinRegisterBufferEvent(Event *BufferEvent);
 NX_GENERATE_SERVICE_GUARD(audin);
 
 Result _audinInitialize(void) {
-    Result rc = 0;
-    rc = smGetService(&g_audinSrv, "audin:u");
+    Result rc = MAKERESULT(Module_Libnx, LibnxError_NotInitialized);
+    #ifdef __SWITCH2__
+    rc = auduGetAudioInManager(&g_audinSrv);
+    #endif
+    if (R_FAILED(rc)) rc = smGetService(&g_audinSrv, "audin:u");
 
     // Setup the default device
     if (R_SUCCEEDED(rc)) {

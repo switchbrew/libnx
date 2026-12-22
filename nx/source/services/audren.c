@@ -5,6 +5,7 @@
 #include "runtime/hosversion.h"
 #include "services/applet.h"
 #include "services/audren.h"
+#include "services/audu.h"
 
 u32 g_audrenRevision;
 
@@ -36,7 +37,7 @@ static Result _audrenQuerySystemEvent(Event* out_event);
 NX_GENERATE_SERVICE_GUARD_PARAMS(audren, (const AudioRendererConfig* config), (config));
 
 Result _audrenInitialize(const AudioRendererConfig* config) {
-    Result rc=0;
+    Result rc = MAKERESULT(Module_Libnx, LibnxError_NotInitialized);
 
     // Validate configuration
     if (config->num_voices < 1 || config->num_voices > 1024)
@@ -78,7 +79,10 @@ Result _audrenInitialize(const AudioRendererConfig* config) {
 
     // Open IAudioRendererManager
     Service audrenMgrSrv;
-    rc = smGetService(&audrenMgrSrv, "audren:u");
+    #ifdef __SWITCH2__
+    rc = auduGetAudioRendererManager(&audrenMgrSrv);
+    #endif
+    if (R_FAILED(rc)) rc = smGetService(&audrenMgrSrv, "audren:u");
     if (R_SUCCEEDED(rc)) {
         // Get required work buffer size
         u64 workBufSize = 0;
