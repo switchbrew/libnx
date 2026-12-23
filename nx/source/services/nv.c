@@ -27,29 +27,35 @@ NX_GENERATE_SERVICE_GUARD(nv);
 
 Result _nvInitialize(void) {
     Result rc = MAKERESULT(Module_Libnx, LibnxError_BadInput);
-
-    if (__nx_nv_service_type == NvServiceType_Auto) {
-        switch (appletGetAppletType()) {
-            case AppletType_None:
-                __nx_nv_service_type = NvServiceType_System;
-                break;
-
-            case AppletType_Default:
-            case AppletType_Application:
-            case AppletType_SystemApplication:
-            default:
-                __nx_nv_service_type = NvServiceType_Application;
-                break;
-
-            case AppletType_SystemApplet:
-            case AppletType_LibraryApplet:
-            case AppletType_OverlayApplet:
-                __nx_nv_service_type = NvServiceType_Applet;
-            break;
+    #ifdef __SWITCH2__
+        // s2 applications are meant to go through GSV to get their handles for nvservices
+        if(__nx_nv_service_type == NvServiceType_Auto) {
+            return MAKERESULT(Module_LibnxNvidia, LibnxNvidiaError_NotSupported);
         }
-    }
+    #else
+        if (__nx_nv_service_type == NvServiceType_Auto) {
+            switch (appletGetAppletType()) {
+                case AppletType_None:
+                    __nx_nv_service_type = NvServiceType_System;
+                    break;
 
+                case AppletType_Default:
+                case AppletType_Application:
+                case AppletType_SystemApplication:
+                default:
+                    __nx_nv_service_type = NvServiceType_Application;
+                    break;
+
+                case AppletType_SystemApplet:
+                case AppletType_LibraryApplet:
+                case AppletType_OverlayApplet:
+                    __nx_nv_service_type = NvServiceType_Applet;
+                break;
+            }
+        }
+    #endif
     switch (__nx_nv_service_type) {
+        #ifndef __SWITCH2__
         case NvServiceType_Application:
             rc = smGetService(&g_nvSrv, "nvdrv");
             break;
@@ -57,7 +63,7 @@ Result _nvInitialize(void) {
         case NvServiceType_Applet:
             rc = smGetService(&g_nvSrv, "nvdrv:a");
             break;
-
+        #endif
         case NvServiceType_System:
             rc = smGetService(&g_nvSrv, "nvdrv:s");
             break;
@@ -65,7 +71,11 @@ Result _nvInitialize(void) {
         case NvServiceType_Factory:
             rc = smGetService(&g_nvSrv, "nvdrv:t");
             break;
-
+        #ifdef __SWITCH2__
+        case NvServiceType_Video:
+            rc = smGetService(&g_nvSrv, "nvdrv:t");
+            break;
+        #endif
         default:
             break; // Leave rc at the error set above.
     }
