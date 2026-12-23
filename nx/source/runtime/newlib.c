@@ -20,6 +20,12 @@
 #include "result.h"
 #include "alloc.h"
 
+#ifdef __SWITCH2__
+#define SYSTEM_TICK_FREQ 31250000ULL
+#else
+#define SYSTEM_TICK_FREQ 19200000ULL
+#endif
+
 #define THRD_MAIN_HANDLE ((struct __pthread_t*)~(uintptr_t)0)
 
 struct __pthread_t
@@ -336,7 +342,7 @@ void __libnx_init_time(void)
     }
 }
 
-static const u64 nsec_clockres =  1000000000ULL / 19200000ULL;
+static const u64 nsec_clockres =  1000000000ULL / SYSTEM_TICK_FREQ;
 
 int __syscall_clock_getres(clockid_t clock_id, struct timespec *tp)
 {
@@ -369,10 +375,10 @@ int __syscall_clock_gettime(clockid_t clock_id, struct timespec *tp)
 
         u64 now=armGetSystemTick() - __bootticks;
 
-        u64 __bootsecs = now / 19200000ULL;
+        u64 __bootsecs = now / SYSTEM_TICK_FREQ;
 
         tp->tv_sec =  __bootsecs + __boottime;
-        u64 nsecs = (now -  __bootsecs * 19200000ULL) * 10000ULL / 192ULL;
+        u64 nsecs = (now -  __bootsecs * SYSTEM_TICK_FREQ) * 10000ULL / 192ULL;
         tp->tv_nsec = nsecs - nsecs % nsec_clockres;
         return 0;
     } else {
@@ -392,10 +398,10 @@ int __syscall_gettod_r(struct _reent *ptr, struct timeval *tp, struct timezone *
 
         u64 now=armGetSystemTick() - __bootticks;
 
-        u64 __bootsecs = now / 19200000ULL;
+        u64 __bootsecs = now / SYSTEM_TICK_FREQ;
 
         tp->tv_sec =  __bootsecs + __boottime;
-        tp->tv_usec = (now -  __bootsecs * 19200000ULL) * 10ULL / 192ULL;
+        tp->tv_usec = (now -  __bootsecs * SYSTEM_TICK_FREQ) * 10ULL / 192ULL;
     }
 
     if (tz != NULL) {
