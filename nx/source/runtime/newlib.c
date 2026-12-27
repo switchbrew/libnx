@@ -336,7 +336,21 @@ void __libnx_init_time(void)
     }
 }
 
-static const u64 nsec_clockres =  1000000000ULL / 19200000ULL;
+#ifndef __SWITCH2__
+#define TICK_FREQUENCY 19200000ULL
+#define TICK_FREQ_NSEC_DIV 192ULL
+#define TICK_FREQ_USEC_DIV 192ULL
+#define TICK_FREQ_NSEC_MULT (10ULL*1000ULL)
+#define TICK_FREQ_USEC_MULT 10ULL
+#else
+#define TICK_FREQUENCY 31250000ULL
+#define TICK_FREQ_NSEC_DIV 1ULL
+#define TICK_FREQ_USEC_DIV 1000ULL
+#define TICK_FREQ_NSEC_MULT 32ULL
+#define TICK_FREQ_USEC_MULT 32ULL
+#endif
+
+static const u64 nsec_clockres =  1000000000ULL / TICK_FREQUENCY;
 
 int __syscall_clock_getres(clockid_t clock_id, struct timespec *tp)
 {
@@ -369,10 +383,10 @@ int __syscall_clock_gettime(clockid_t clock_id, struct timespec *tp)
 
         u64 now=armGetSystemTick() - __bootticks;
 
-        u64 __bootsecs = now / 19200000ULL;
+        u64 __bootsecs = now / TICK_FREQUENCY;
 
         tp->tv_sec =  __bootsecs + __boottime;
-        u64 nsecs = (now -  __bootsecs * 19200000ULL) * 10000ULL / 192ULL;
+        u64 nsecs = (now -  __bootsecs * TICK_FREQUENCY) * TICK_FREQ_NSEC_MULT / TICK_FREQ_NSEC_DIV;
         tp->tv_nsec = nsecs - nsecs % nsec_clockres;
         return 0;
     } else {
@@ -392,10 +406,10 @@ int __syscall_gettod_r(struct _reent *ptr, struct timeval *tp, struct timezone *
 
         u64 now=armGetSystemTick() - __bootticks;
 
-        u64 __bootsecs = now / 19200000ULL;
+        u64 __bootsecs = now / TICK_FREQUENCY;
 
         tp->tv_sec =  __bootsecs + __boottime;
-        tp->tv_usec = (now -  __bootsecs * 19200000ULL) * 10ULL / 192ULL;
+        tp->tv_usec = (now -  __bootsecs * TICK_FREQUENCY) * TICK_FREQ_USEC_MULT / TICK_FREQ_USEC_DIV;
     }
 
     if (tz != NULL) {
