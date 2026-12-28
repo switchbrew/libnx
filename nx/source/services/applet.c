@@ -41,6 +41,11 @@ static Service g_appletIAudioController;
 static Service g_appletIDisplayController;
 static Service g_appletIDebugFunctions;
 
+#ifdef __SWITCH2__
+static Service g_appletIGraphicsScalingParametersFunctions;
+static Service g_appletIPerformanceFunctions;
+#endif
+
 static Event g_appletMessageEvent;
 
 static u64 g_appletResourceUserId = 0;
@@ -77,7 +82,12 @@ static Result _appletCmdGetEvent(Service* srv, Event* out_event, bool autoclear,
 static Result _appletCmdGetSession(Service* srv, Service* srv_out, u32 cmd_id);
 
 static Result _appletOpenLibraryAppletProxy(Service* srv_out, Handle prochandle, const AppletAttribute *attr);
+#ifdef __SWITCH2__
+static Result _appletOpenApplicationProxy2(Service* srv_out, Handle prochandle, u32 inval);
+#endif
 static Result _appletGetSessionProxy(Service* srv_out, Handle prochandle, u32 cmd_id);
+
+static Result _appletCmdNoInOutBool(Service* srv, bool *out, u32 cmd_id);
 
 static Result _appletGetAppletResourceUserId(u64 *out);
 
@@ -177,9 +187,15 @@ Result _appletInitialize(void) {
                 attr = &__nx_applet_AppletAttribute;
             }
 
-            if (attr==NULL)
+            if (attr==NULL) {
+                #ifdef __SWITCH2__
+                if (__nx_applet_type == AppletType_Application) { // This is only used by S2 Applications so we likely shouldn't use this under NX-compat-mode. Unknown whether this matters.
+                    rc = _appletOpenApplicationProxy2(&g_appletProxySession, CUR_PROCESS_HANDLE, 0);
+                }
+                else
+                #endif
                 rc = _appletGetSessionProxy(&g_appletProxySession, CUR_PROCESS_HANDLE, cmd_id);
-            else
+            } else
                 rc = _appletOpenLibraryAppletProxy(&g_appletProxySession, CUR_PROCESS_HANDLE, attr);
 
             if (R_VALUE(rc) == AM_BUSY_ERROR) {
@@ -233,6 +249,17 @@ Result _appletInitialize(void) {
             rc = _appletCmdGetSession(&g_appletProxySession, &g_appletIGlobalStateController, 23);
     }
 
+    #ifdef __SWITCH2__
+    if (__nx_applet_type == AppletType_Application || __nx_applet_type == AppletType_SystemApplication) {
+        // IGraphicsScalingParametersFunctions
+        if (R_SUCCEEDED(rc))
+            rc = _appletCmdGetSession(&g_appletProxySession, &g_appletIGraphicsScalingParametersFunctions, 60);
+        // IPerformanceFunctions
+        if (R_SUCCEEDED(rc))
+            rc = _appletCmdGetSession(&g_appletProxySession, &g_appletIPerformanceFunctions, 40);
+    }
+    #endif
+
     // GetLibraryAppletCreator
     if (R_SUCCEEDED(rc))
         rc = _appletCmdGetSession(&g_appletProxySession, &g_appletILibraryAppletCreator, 11);
@@ -257,6 +284,11 @@ Result _appletInitialize(void) {
     // GetDebugFunctions
     if (R_SUCCEEDED(rc))
         rc = _appletCmdGetSession(&g_appletProxySession, &g_appletIDebugFunctions, 1000);
+
+    if (__nx_applet_type == AppletType_Application || __nx_applet_type == AppletType_SystemApplication) {
+        if (R_SUCCEEDED(rc) && hosversionAtLeast(11,0,0))
+            rc = appletSetRequestExitToLibraryAppletAtExecuteNextProgramEnabled();
+    }
 
     Result rc2 = _appletGetAccumulatedSuspendedTickChangedEvent(&g_appletSuspendedTickEvent);
     if (R_SUCCEEDED(rc2)) {
@@ -305,6 +337,17 @@ Result _appletInitialize(void) {
 
         if (R_SUCCEEDED(rc))
             rc = appletSetFocusHandlingMode(AppletFocusHandlingMode_SuspendHomeSleep);
+
+        #ifdef __SWITCH2__
+        if (R_SUCCEEDED(rc) && hosversionAtLeast(20,0,0)) {
+            // NOTE: nnSdk would also use IApplcationFunctions cmd320, then use output with {functionality which we don't currently support}.
+
+            bool flag=0;
+            rc = _appletCmdNoInOutBool(&g_appletIFunctions, &flag, 321);
+            if (R_SUCCEEDED(rc))
+                rc = appletSetRtcScreenSharingAudioEnabled(flag);
+        }
+        #endif
     }
 
     if (R_SUCCEEDED(rc) && __nx_applet_auto_notifyrunning)
@@ -438,6 +481,13 @@ void _appletCleanup(void) {
     if (__nx_applet_type == AppletType_SystemApplet || __nx_applet_type == AppletType_LibraryApplet || __nx_applet_type == AppletType_OverlayApplet)
         serviceClose(&g_appletIGlobalStateController);
 
+    #ifdef __SWITCH2__
+    if (__nx_applet_type == AppletType_Application || __nx_applet_type == AppletType_SystemApplication) {
+        serviceClose(&g_appletIGraphicsScalingParametersFunctions);
+        serviceClose(&g_appletIPerformanceFunctions);
+    }
+    #endif
+
     serviceClose(&g_appletIFunctions);
 
     serviceClose(&g_appletIAppletCommonFunctions);
@@ -514,6 +564,16 @@ Service* appletGetServiceSession_DisplayController(void) {
 Service* appletGetServiceSession_DebugFunctions(void) {
     return &g_appletIDebugFunctions;
 }
+
+#ifdef __SWITCH2__
+Service* appletGetServiceSession_GraphicsScalingParametersFunctions(void) {
+    return &g_appletIGraphicsScalingParametersFunctions;
+}
+
+Service* appletGetServiceSession_PerformanceFunctions(void) {
+    return &g_appletIPerformanceFunctions;
+}
+#endif
 
 AppletType appletGetAppletType(void) {
     return __nx_applet_type;
@@ -673,6 +733,25 @@ static Result _appletOpenLibraryAppletProxy(Service* srv_out, Handle prochandle,
         .out_objects = srv_out,
     );
 }
+
+#ifdef __SWITCH2__
+static Result _appletOpenApplicationProxy2(Service* srv_out, Handle prochandle, u32 inval) {
+    const struct {
+        u32 inval;
+        u32 pad;
+        u64 pid_reserved;
+    } in = { inval, 0, 0 };
+
+    serviceAssumeDomain(&g_appletSrv);
+    return serviceDispatchIn(&g_appletSrv, 10, in,
+        .in_send_pid = true,
+        .in_num_handles = 1,
+        .in_handles = { prochandle },
+        .out_num_objects = 1,
+        .out_objects = srv_out,
+    );
+}
+#endif
 
 static Result _appletGetSessionProxy(Service* srv_out, Handle prochandle, u32 cmd_id) {
     u64 reserved=0;
@@ -1265,6 +1344,12 @@ Result appletSetApplicationAlbumUserData(const void* buffer, size_t size) {
 }
 
 IPC_MAKE_CMD_IMPL_HOSVER(       Result appletSaveCurrentScreenshot(AlbumReportOption option),            &g_appletISelfController, 120,  _appletCmdInU32NoOut, (11,0,0), option)
+
+#ifdef __SWITCH2__
+IPC_MAKE_CMD_IMPL(              Result appletGetGraphicsSupervisor(Handle *out_handle),                  &g_appletISelfController, 2000, _appletCmdGetHandle,         out_handle)
+
+IPC_MAKE_CMD_IMPL(              Result appletSetRtcScreenSharingAudioEnabled(bool flag),                 &g_appletISelfController, 2400, _appletCmdInBoolNoOut,       flag)
+#endif
 
 // IWindowController
 

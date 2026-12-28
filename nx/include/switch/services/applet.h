@@ -380,6 +380,14 @@ Service* appletGetServiceSession_DisplayController(void);
 /// Gets the Service object for IDebugFunctions.
 Service* appletGetServiceSession_DebugFunctions(void);
 
+#ifdef __SWITCH2__
+/// Only available with [S2] with AppletType_*Application. Gets the Service object for IGraphicsScalingParametersFunctions.
+Service* appletGetServiceSession_GraphicsScalingParametersFunctions(void);
+
+/// Only available with [S2] with AppletType_*Application. Gets the Service object for IPerformanceFunctions.
+Service* appletGetServiceSession_PerformanceFunctions(void);
+#endif
+
 /// Get the cached AppletResourceUserId.
 u64 appletGetAppletResourceUserId(void);
 
@@ -650,6 +658,7 @@ Result appletSuppressDisablingSleepTemporarily(u64 val);
 /**
  * @brief SetRequestExitToLibraryAppletAtExecuteNextProgramEnabled
  * @note Only available with [11.0.0+].
+ * @note Used automatically during \ref appletInitialize with AppletType_*Application.
  */
 Result appletSetRequestExitToLibraryAppletAtExecuteNextProgramEnabled(void);
 
@@ -929,6 +938,23 @@ Result appletSetApplicationAlbumUserData(const void* buffer, size_t size);
  * @param[in] option \ref AlbumReportOption
  */
 Result appletSaveCurrentScreenshot(AlbumReportOption option);
+
+#ifdef __SWITCH2__
+/**
+ * @brief GetGraphicsSupervisor
+ * @note This was added with [S2].
+ * @param[out] out_handle Output TIPC session handle.
+ */
+Result appletGetGraphicsSupervisor(Handle *out_handle);
+
+/**
+ * @brief SetRtcScreenSharingAudioEnabled
+ * @note This was added with [S2].
+ * @note This used automatically during \ref appletInitialize with AppletType_Application.
+ * @param[in] flag Flag
+ */
+Result appletSetRtcScreenSharingAudioEnabled(bool flag);
+#endif
 
 ///@}
 
