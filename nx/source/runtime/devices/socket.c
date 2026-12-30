@@ -97,8 +97,16 @@ static u32 socketSelectVersion(void) {
         return 7;
     } else if (hosversionBefore(16,0,0)) {
         return 8;
-    } else /* latest known version */ {
+    } else if (hosversionBefore(19,0,0)) {
         return 9;
+    } else if (hosversionBefore(21,0,0)) {
+        return 0xA;
+    } else if (hosversionBefore(22,0,0)) {
+        return 0xB;
+    } else if (hosversionBefore(23,0,0)) {
+        return 0xC;
+    } else /* latest known version */ {
+        return 0xD;
     }
 }
 
@@ -107,8 +115,14 @@ Result socketInitialize(const SocketInitConfig *config) {
     if (!config)
         config = &g_defaultSocketInitConfig;
 
+    u32 platform = 0;
+    #ifdef __SWITCH2__
+    platform = 1;
+    #endif
+    u32 version = socketSelectVersion() | (platform<<16);
+
     BsdInitConfig bcfg = {
-        .version = socketSelectVersion(),
+        .version = version,
 
         .tcp_tx_buf_size        = config->tcp_tx_buf_size,
         .tcp_rx_buf_size        = config->tcp_rx_buf_size,
