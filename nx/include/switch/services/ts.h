@@ -17,6 +17,40 @@ typedef enum {
 typedef enum {
     TsDeviceCode_LocationInternal = 0x41000001u,
     TsDeviceCode_LocationExternal = 0x41000002u,
+    #ifdef __SWITCH2__
+    TsDeviceCode_CpuGroup  = 0x41000401u,
+    TsDeviceCode_GpuGroup  = 0x41000402u,
+    TsDeviceCode_Soc0Group = 0x41000403u,
+    TsDeviceCode_Soc1Group = 0x41000404u,
+
+    TsDeviceCode_CpuBjt0   = 0x4100040bu,
+    TsDeviceCode_CpuBjt1   = 0x4100040cu,
+    TsDeviceCode_CpuBjt2   = 0x4100040du,
+    TsDeviceCode_CpuBjt3   = 0x4100040eu,
+    TsDeviceCode_CpuBjt4   = 0x4100040fu,
+
+    TsDeviceCode_GpuBjt0   = 0x41000410u,
+    TsDeviceCode_GpuBjt1   = 0x41000411u,
+    TsDeviceCode_GpuBjt2   = 0x41000412u,
+    TsDeviceCode_GpuBjt3   = 0x41000413u,
+    TsDeviceCode_GpuBjt4   = 0x41000414u,
+    TsDeviceCode_GpuBjt5   = 0x41000415u,
+    TsDeviceCode_GpuBjt6   = 0x41000416u,
+
+    TsDeviceCode_Soc0Bjt0  = 0x41000417u,
+    TsDeviceCode_Soc0Bjt1  = 0x41000418u,
+    TsDeviceCode_Soc0Bjt2  = 0x41000419u,
+    TsDeviceCode_Soc0Bjt3  = 0x4100041au,
+    TsDeviceCode_Soc0Bjt4  = 0x4100041bu,
+    TsDeviceCode_Soc0Bjt5  = 0x4100041cu,
+    TsDeviceCode_Soc0Bjt6  = 0x4100041du,
+    TsDeviceCode_Soc0Bjt7  = 0x4100041eu,
+
+    TsDeviceCode_Soc1Bjt0  = 0x4100041fu,
+    TsDeviceCode_Soc1Bjt1  = 0x41000420u,
+    TsDeviceCode_Soc1Bjt2  = 0x41000421u,
+    TsDeviceCode_Soc1Bjt3  = 0x41000422u,
+    #endif
 } TsDeviceCode;
 
 typedef struct {
