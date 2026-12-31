@@ -15,6 +15,7 @@
 #include "kernel/condvar.h"
 #include "kernel/thread.h"
 #include "kernel/svc.h"
+#include "kernel/wait.h"
 #include "services/time.h"
 #include "runtime/diag.h"
 #include "result.h"
@@ -26,7 +27,13 @@ struct __pthread_t
 {
     Thread thr;
     void *rc;
+    struct __pthread_t *next_detached;
 };
+
+// Detached threads. A thread cannot free the stack it runs on, so the next
+// thread create or detach call frees the ones that have exited.
+static Mutex s_detachedMutex;
+static struct __pthread_t *s_detachedThreads;
 
 void __attribute__((weak)) NX_NORETURN __libnx_exit(int rc);
 
@@ -161,6 +168,24 @@ static void __thread_entry(void* __arg)
     __syscall_thread_exit(rc);
 }
 
+static void __free_exited_detached_threads(void)
+{
+    struct __pthread_t **link = &s_detachedThreads;
+    while (*link)
+    {
+        struct __pthread_t *thread = *link;
+        if (R_FAILED(waitSingleHandle(thread->thr.handle, 0)))
+        {
+            link = &thread->next_detached;
+            continue;
+        }
+
+        *link = thread->next_detached;
+        threadClose(&thread->thr);
+        __libnx_free(thread);
+    }
+}
+
 int __syscall_thread_create(struct __pthread_t **thread, void* (*func)(void*), void *arg, void *stack_addr, size_t stack_size)
 {
     if (((uintptr_t)stack_addr & 0xFFF) || (stack_size & 0xFFF))
@@ -175,6 +200,10 @@ int __syscall_thread_create(struct __pthread_t **thread, void* (*func)(void*), v
     rc = svcGetInfo(&core_mask, InfoType_CoreMask, CUR_PROCESS_HANDLE, 0);
     if (R_FAILED(rc))
         return EPERM;
+
+    mutexLock(&s_detachedMutex);
+    __free_exited_detached_threads();
+    mutexUnlock(&s_detachedMutex);
 
     struct __pthread_t* t = (struct __pthread_t*)__libnx_alloc(sizeof(struct __pthread_t));
     if (!t)
@@ -230,11 +259,19 @@ void* __syscall_thread_join(struct __pthread_t *thread)
     return ret;
 }
 
-/* Unsupported
 int __syscall_thread_detach(struct __pthread_t *thread)
 {
+    if (thread == THRD_MAIN_HANDLE)
+        return EINVAL;
+
+    mutexLock(&s_detachedMutex);
+    thread->next_detached = s_detachedThreads;
+    s_detachedThreads = thread;
+    __free_exited_detached_threads();
+    mutexUnlock(&s_detachedMutex);
+
+    return 0;
 }
-*/
 
 int __syscall_tls_create(uint32_t *key, void (*destructor)(void*))
 {
